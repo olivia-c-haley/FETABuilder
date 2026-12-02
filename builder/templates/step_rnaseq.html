@@ -1,0 +1,147 @@
+{% extends "wizard_base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}FETABuilder — RNA-Seq{% endblock %}
+{% block content %}
+<h1 class="step-title">RNA-Seq analysis</h1>
+<p class="step-sub">
+  Two separate decisions: whether your app gets an RNA-Seq Analysis tab at all, and whether you have
+  curated studies to pre-load into it. The second is optional — the tab is useful with uploads alone.
+</p>
+
+<form method="post" id="wizard-step-form">
+  {# ── The tab itself: one decision, on its own ─────────────────────── #}
+  <div class="card">
+    <div class="checkbox-row">
+      <input type="checkbox" id="enabled" name="enabled" {% if state.rnaseq.enabled %}checked{% endif %}>
+      <label for="enabled">Include RNA-Seq Analysis tab</label>
+    </div>
+    <p class="hint">
+      With this on, your app gets an RNA-Seq page where users upload their own EdgeR/DESeq2-style
+      results, remap column names if theirs differ, draw a volcano plot, and send up- or
+      down-regulated genes into enrichment. That all works with no curated data of your own —
+      everything below is optional.
+    </p>
+  </div>
+
+  {# ── Curated studies: entirely optional. Everything specific to the
+       studies *you* supply lives in this one card — the button that opens
+       them, where they are, their column names, and their tags. ──────── #}
+  <div class="card">
+    <h2 class="card-title">Curated studies <span class="badge-optional">optional</span></h2>
+    <p class="hint">
+      Pre-loaded studies your users can browse without uploading anything. <strong>Leave the two
+      paths below blank if you don't have curated data yet</strong> — the RNA-Seq tab still works for
+      uploads, and the "{{ state.rnaseq.curated_button_label or 'Curated Datasets' }}" button will be
+      greyed out in your app until you add data and re-generate.
+    </p>
+
+    <div class="field-row">
+      <label for="curated_button_label">Name for the curated-data button in your app</label>
+      <input type="text" id="curated_button_label" name="curated_button_label"
+             value="{{ state.rnaseq.curated_button_label }}" placeholder="Curated Datasets">
+      <div class="hint">
+        The label on the button your users click to browse the studies you supply — it sits next to
+        "Upload RNA-seq Data" on the RNA-Seq page. e.g. "Curated Datasets",
+        "{{ state.organism.display_name or 'Fusarium' }} Expression Atlas".
+      </div>
+    </div>
+
+    <h3 class="subhead">Where your studies live</h3>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Curated studies mapping file {{ macros.example_file_link('rnaseq_studies') }}</label>
+        <input type="text" name="studies_file" id="rnaseq-studies-file"
+               value="{{ state.rnaseq.studies_file }}"
+               onblur="checkFileField(this, 'rnaseq_studies', {step: 'rnaseq'})">
+        <div class="hint">
+          Tab-separated: <code>Filename</code>, <code>Display Name</code>, then one column per tag below.
+          No mapping file yet? Point at the folder alone and FETABuilder will write one from the cards.
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Curated data folder</label>
+        <input type="text" name="data_dir" id="rnaseq-data-dir" value="{{ state.rnaseq.data_dir }}">
+        <div class="hint">Folder holding the DE-results file for each study.</div>
+      </div>
+    </div>
+
+    {# ── Column names: these describe the curated files, which is why
+         they sit in this card rather than with the tab toggle. Uploads
+         are handled by the generated app's own column mapper. ──────── #}
+    <h3 class="subhead">Column names in your curated files</h3>
+    <p class="hint">
+      What the three columns are called in the DE-results files above. Only your curated studies use
+      these — users uploading their own data remap columns on the RNA-Seq page itself.
+      {{ macros.example_file_link('rnaseq_de', 'Download example DE-results file') }}
+    </p>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Gene ID column name</label>
+        <input type="text" name="gene_id_column" value="{{ state.rnaseq.gene_id_column }}">
+      </div>
+      <div class="field-row">
+        <label>log fold-change column name</label>
+        <input type="text" name="logfc_column" value="{{ state.rnaseq.logfc_column }}">
+      </div>
+      <div class="field-row">
+        <label>FDR / p-value column name</label>
+        <input type="text" name="fdr_column" value="{{ state.rnaseq.fdr_column }}">
+      </div>
+    </div>
+
+    {# ── Tags: one dropdown per tag in the generated app ───────────── #}
+    <h3 class="subhead">Tags for sorting studies</h3>
+    <p class="hint">
+      Up to {{ max_rnaseq_tags }} attributes your users can filter studies by. Each tag becomes one
+      dropdown on the RNA-Seq page and one column in the mapping file. Values are optional here —
+      "Load Studies" fills them in from your mapping file, and you can tick them per study below.
+    </p>
+    <div id="rnaseq-tags-list" data-max="{{ max_rnaseq_tags }}">
+      {% for tag in state.rnaseq.tags %}
+      <div class="repeat-item rnaseq-tag-row">
+        <div class="field-row">
+          <label>Tag name</label>
+          <input type="text" name="tag_name" value="{{ tag.name }}" placeholder="Tissue"
+                 oninput="onRnaseqTagRename(this)">
+        </div>
+        <div class="field-row grow">
+          <label>Values (comma-separated, optional)</label>
+          <input type="text" name="tag_values" value="{{ tag['values']|join(', ') }}"
+                 placeholder="leaf, root, spikelet" oninput="renderStudyCards()">
+        </div>
+        <button type="button" class="remove-btn" onclick="removeRnaseqTag(this)">Remove</button>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="row-actions">
+      <button type="button" id="add-rnaseq-tag" class="btn-ghost" onclick="addRnaseqTag()">
+        + Add another tag
+      </button>
+    </div>
+
+    {# ── Load Studies ──────────────────────────────────────────────── #}
+    <h3 class="subhead">Studies</h3>
+    <div class="row-actions">
+      <button type="button" class="btn btn-secondary" id="load-studies-btn" onclick="loadStudies()">
+        Load Studies
+      </button>
+      <span class="file-check-note" id="load-studies-note"></span>
+    </div>
+    <p class="hint">
+      Checks every file in your curated folder: that it parses, that it has your
+      <code>{{ state.rnaseq.gene_id_column }}</code> / <code>{{ state.rnaseq.logfc_column }}</code> /
+      <code>{{ state.rnaseq.fdr_column }}</code> columns, and what its values look like. Nothing here
+      blocks generation — a study that fails is just reported.
+    </p>
+    <div id="study-cards"></div>
+    <div id="study-fields"></div>
+    <script type="application/json" id="rnaseq-saved-studies">{{ state.rnaseq.studies|tojson }}</script>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='ontology') }}"
+       onclick="return gotoStep(event, 'ontology')">&larr; Back</a>
+    <div class="right-group"><button class="btn btn-primary" type="submit">Next: Other Analytics &rarr;</button></div>
+  </div>
+</form>
+{% endblock %}

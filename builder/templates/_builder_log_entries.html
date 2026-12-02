@@ -1,0 +1,16 @@
+{# Rendered both on full page loads (wizard_base.html) and returned as an
+   HTML fragment by GET /wizard/log for AJAX refreshes after a dynamic file
+   check, so both paths share exactly one markup source. #}
+{% if not builder_log %}
+<p class="builder-log-empty">No warnings yet — file checks and generation results will show up here as you go.</p>
+{% else %}
+<ul class="builder-log-list">
+  {% for entry in builder_log|reverse %}
+  <li class="builder-log-entry builder-log-{{ entry.level }}">
+    <span class="builder-log-time">{{ entry.time }}</span>
+    {% if entry.step %}<span class="builder-log-step">{{ entry.step }}</span>{% endif %}
+    <span class="builder-log-msg">{{ entry.message }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

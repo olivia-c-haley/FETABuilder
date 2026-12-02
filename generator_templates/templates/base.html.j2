@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ organism.app_title }}{% endblock %}</title>
+  {% if theme.fonts_href %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="{{ theme.fonts_href }}" rel="stylesheet">
+  {% endif %}
+  {# escapeHtml() — loaded first so it is defined before any page bundle runs. #}
+  <script src="{{ url_for('static', filename='js/security-utils.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/figure-export.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/feta_style.css') }}">
+  {# Look & Feel overrides — loads last so its :root wins. #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/feta_theme.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <div class="nav-logos">
+    <a class="nav-brand" href="/">
+      {% if organism.logo_path %}
+      <img class="nav-brand-logo" src="{{ url_for('static', filename='images/' + organism.logo_path) }}" alt="{{ organism.app_title }}">
+      {% else %}
+      <span class="nav-brand-text">{{ organism.app_title }}</span>
+      {% endif %}
+    </a>
+  </div>
+  <div class="nav-links">
+    <a href="/"{% if active_page == 'landing' %} class="active"{% endif %}>Home</a>
+    <a href="/enrichment"{% if active_page == 'enrichment' %} class="active"{% endif %}>Enrichment</a>
+    {% if analytics_modules.continuous_score or analytics_modules.categorical_strata %}
+    <a href="/analytics"{% if active_page == 'analytics' %} class="active"{% endif %}>Other Analytics</a>
+    {% endif %}
+    {% if rnaseq.enabled %}
+    <a href="/rnaseq"{% if active_page == 'rnaseq' %} class="active"{% endif %}>RNA-Seq Analysis</a>
+    {% endif %}
+    <a href="/data-sources"{% if active_page == 'data_sources' %} class="active"{% endif %}>Data Sources</a>
+    {% if api.enabled %}
+    <a href="/api"{% if active_page == 'api' %} class="active"{% endif %}>API</a>
+    {% endif %}
+    <a href="/faq"{% if active_page == 'faq' %} class="active"{% endif %}>FAQ</a>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="footer-left">{{ organism.app_title }} &middot; {{ organism.display_name }}</div>
+  <div class="footer-right">Generated with <a href="https://github.com/olivia-c-haley/FETABuilder">FETABuilder</a></div>
+</footer>
+
+{# Each page loads only the JS bundle(s) it needs via block page_scripts —
+   feta_charts.js / feta_analytics.js / feta_rnaseq.js each declare their
+   own top-level genesArea/geneCount/updateGeneCount, so loading more than
+   one bundle on the same page would throw a duplicate-declaration error. #}
+{% block page_scripts %}{% endblock %}
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

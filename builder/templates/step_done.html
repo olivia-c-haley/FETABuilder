@@ -1,0 +1,51 @@
+{% extends "wizard_base.html" %}
+{% block title %}FETABuilder — Done{% endblock %}
+{% block content %}
+<h1 class="step-title">Your app is ready</h1>
+{% if updated_in_place %}
+<p class="step-sub">
+  Updated the app at <code>{{ output_dir }}</code> — its code and templates were rewritten from
+  your edited config, and its <code>data/</code> folder was left as it was.
+</p>
+{% else %}
+<p class="step-sub">Generated at <code>{{ output_dir }}</code>.</p>
+{% endif %}
+
+{% if warnings %}
+<div class="alert alert-warn">
+  <strong>Heads up:</strong>
+  <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-top:0;">Run it</h3>
+  <pre style="background:#2b2b26;color:#e8e5d8;padding:0.9rem 1.1rem;border-radius:8px;font-size:0.85rem;overflow-x:auto;">cd {{ output_dir }}
+pip install -r requirements.txt
+python flask_render.py</pre>
+  <p>Then open <code>http://localhost:{{ dev_port }}/</code> in your browser.</p>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Files written ({{ files_written|length }})</h3>
+  <div class="file-list">
+    {% for f in files_written %}<div>{{ f }}</div>{% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Save this config</h3>
+  <p>
+    A copy is already saved as <code>{{ output_dir }}/config.yaml</code> — load that file on the
+    builder's first step to change something and update this app in place. Download it here to
+    keep a copy elsewhere or hand it to a labmate, or rerun it headlessly:
+  </p>
+  <a class="btn btn-secondary" href="{{ url_for('wizard_download_config') }}">Download config.yaml</a>
+  <p class="hint" style="margin-top:0.75rem;">Later: <code>python cli.py generate config.yaml --output {{ output_dir }}</code></p>
+</div>
+
+<div class="actions-row">
+  <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='review') }}">&larr; Back to review</a>
+  <div class="right-group"><a class="btn btn-primary" href="/wizard/reset">Start a new build</a></div>
+</div>
+{% endblock %}

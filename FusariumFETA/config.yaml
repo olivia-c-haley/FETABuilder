@@ -1,0 +1,558 @@
+organism:
+  display_name: Fusarium
+  common_name: Fusarium
+  app_title: FusariumFETA
+  citation: TBD
+  logo_path: fusarium_data/static/images/fusarium_logo.png
+genotypes:
+- id: Fusarium_acutatum_NRRL13308
+  id_prefix: FACUT000v1
+  is_reference: false
+  gene_model_file: gene_lists/FACUT000v1_gene_list.txt
+- id: Fusarium_avenaceum_NRRL54939
+  id_prefix: FAVEN000v1
+  is_reference: false
+  gene_model_file: gene_lists/FAVEN000v1_gene_list.txt
+- id: Fusarium_avenaceum_WV21P1A
+  id_prefix: FAVEN005v1
+  is_reference: false
+  gene_model_file: gene_lists/FAVEN005v1_gene_list.txt
+- id: Fusarium_coffeatum_FIESC_28
+  id_prefix: FCOFF000v1
+  is_reference: false
+  gene_model_file: gene_lists/FCOFF000v1_gene_list.txt
+- id: Fusarium_culmorum_Class2_1B
+  id_prefix: FCULM004v1
+  is_reference: false
+  gene_model_file: gene_lists/FCULM004v1_gene_list.txt
+- id: Fusarium_duplospermum_NRRL62584
+  id_prefix: FDUPL000v1
+  is_reference: false
+  gene_model_file: gene_lists/FDUPL000v1_gene_list.txt
+- id: Fusarium_flagelliforme_FIESC12
+  id_prefix: FFLAG000v1
+  is_reference: false
+  gene_model_file: gene_lists/FFLAG000v1_gene_list.txt
+- id: Fusarium_fujikuroi_IMI58289
+  id_prefix: FFUJI000v1
+  is_reference: false
+  gene_model_file: gene_lists/FFUJI000v1_gene_list.txt
+- id: Fusarium_graminearum_PH_1
+  id_prefix: FGRAM000v1
+  is_reference: true
+  gene_model_file: gene_lists/FGRAM000v1_gene_list.txt
+- id: Fusarium_mangiferae_MRC7560
+  id_prefix: FMANG001v1
+  is_reference: false
+  gene_model_file: gene_lists/FMANG001v1_gene_list.txt
+- id: Fusarium_musae_F31
+  id_prefix: FMUSA000v1
+  is_reference: false
+  gene_model_file: gene_lists/FMUSA000v1_gene_list.txt
+- id: Fusarium_odoratissimum_Indo_1
+  id_prefix: FODOR000v1
+  is_reference: false
+  gene_model_file: gene_lists/FODOR000v1_gene_list.txt
+- id: Fusarium_oxysporum_4287
+  id_prefix: FOXYS000v1
+  is_reference: false
+  gene_model_file: gene_lists/FOXYS000v1_gene_list.txt
+- id: Fusarium_oxysporum_Fo47
+  id_prefix: FOXYS002v1
+  is_reference: false
+  gene_model_file: gene_lists/FOXYS002v1_gene_list.txt
+- id: Fusarium_poae_DAOMC252244
+  id_prefix: FPOAE002v1
+  is_reference: false
+  gene_model_file: gene_lists/FPOAE002v1_gene_list.txt
+- id: Fusarium_poae_NRRL26941
+  id_prefix: FPOAE001v1
+  is_reference: false
+  gene_model_file: gene_lists/FPOAE001v1_gene_list.txt
+- id: Fusarium_proliferatum_ET1
+  id_prefix: FPROL024v1
+  is_reference: false
+  gene_model_file: gene_lists/FPROL024v1_gene_list.txt
+- id: Fusarium_pseudograminearum_Class2_1C
+  id_prefix: FPGRA003v1
+  is_reference: false
+  gene_model_file: gene_lists/FPGRA003v1_gene_list.txt
+- id: Fusarium_pseudograminearum_NRRL62612
+  id_prefix: FPGRA000v1
+  is_reference: false
+  gene_model_file: gene_lists/FPGRA000v1_gene_list.txt
+- id: Fusarium_redolens_MPI_CAGE_AT_0023
+  id_prefix: FREDO001v1
+  is_reference: false
+  gene_model_file: gene_lists/FREDO001v1_gene_list.txt
+- id: Fusarium_sporotrichioides_NRRL3299
+  id_prefix: FSPOR000v1
+  is_reference: false
+  gene_model_file: gene_lists/FSPOR000v1_gene_list.txt
+- id: Fusarium_sporotrichioides_S17_16
+  id_prefix: FSPOR001v1
+  is_reference: false
+  gene_model_file: gene_lists/FSPOR001v1_gene_list.txt
+- id: Fusarium_subglutinans_FV62720
+  id_prefix: FSUBG008v1
+  is_reference: false
+  gene_model_file: gene_lists/FSUBG008v1_gene_list.txt
+- id: Fusarium_subglutinans_NRRL66333
+  id_prefix: FSUBG000v1
+  is_reference: false
+  gene_model_file: gene_lists/FSUBG000v1_gene_list.txt
+- id: Fusarium_tjaetaba_NRRL66243
+  id_prefix: FTJAE000v1
+  is_reference: false
+  gene_model_file: gene_lists/FTJAE000v1_gene_list.txt
+- id: Fusarium_vanettenii_77_13_4
+  id_prefix: FVANE000v1
+  is_reference: false
+  gene_model_file: gene_lists/FVANE000v1_gene_list.txt
+- id: Fusarium_vanettenii_Fs6.1
+  id_prefix: FVANE001v1
+  is_reference: false
+  gene_model_file: gene_lists/FVANE001v1_gene_list.txt
+- id: Fusarium_venenatum_A3_5
+  id_prefix: FVENE001v1
+  is_reference: false
+  gene_model_file: gene_lists/FVENE001v1_gene_list.txt
+- id: Fusarium_venenatum_MPI_CAGE_CH_0201
+  id_prefix: FVENE003v1
+  is_reference: false
+  gene_model_file: gene_lists/FVENE003v1_gene_list.txt
+- id: Fusarium_verticillioides_7600
+  id_prefix: FVERT000v1
+  is_reference: false
+  gene_model_file: gene_lists/FVERT000v1_gene_list.txt
+- id: Fusarium_verticillioides_ITEM10027
+  id_prefix: FVERT006v1
+  is_reference: false
+  gene_model_file: gene_lists/FVERT006v1_gene_list.txt
+ontology_sources:
+- key: funannot_ec
+  label: Funannotate EC Numbers
+  file_pattern: annotations/{prefix}_fun_enzyme_commission.txt
+  delimiter: \t
+  genotypes: []
+  category: enzyme_commission
+  notes: ''
+  column_map: {}
+- key: funannot_go
+  label: Funannotate GO Terms
+  file_pattern: annotations/{prefix}_fun_go.txt
+  delimiter: \t
+  genotypes: []
+  category: go_terms
+  notes: ''
+  column_map: {}
+- key: funannot_interpro
+  label: Funannotate InterPro Domains
+  file_pattern: annotations/{prefix}_fun_interpro.txt
+  delimiter: \t
+  genotypes: []
+  category: protein_domains
+  notes: ''
+  column_map: {}
+- key: funannot_pfam
+  label: Funannotate Pfam Domains
+  file_pattern: annotations/{prefix}_fun_pfam.txt
+  delimiter: \t
+  genotypes: []
+  category: protein_domains
+  notes: ''
+  column_map: {}
+- key: funannot_loc
+  label: Funannotate Localization
+  file_pattern: annotations/{prefix}_fun_localization.txt
+  delimiter: \t
+  genotypes: []
+  category: subcellular_localization
+  notes: ''
+  column_map: {}
+enrichment_types:
+- name: GO Terms
+- name: Subcellular Localization
+- name: Protein Domains
+- name: Enzyme Commission
+rnaseq:
+  enabled: true
+  data_dir: ''
+  studies_file: ''
+  gene_id_column: GENE_MODEL
+  logfc_column: logFC
+  fdr_column: FDR
+  curated_button_label: Curated Datasets
+  tags:
+  - name: Genotype
+    values: []
+  - name: Curation Set
+    values: []
+  - name: Tissue
+    values: []
+  - name: Condition
+    values: []
+  studies: []
+stats:
+  default_correction: benjamini-hochberg
+  default_pvalue_cutoff: 0.05
+  allow_bonferroni: true
+  allow_benjamini_hochberg: true
+api:
+  enabled: true
+  rate_limit_enabled: true
+  enrichment_rate_limit: 10 per minute
+  background_rate_limit: 20 per minute
+  analytics_rate_limit: 20 per minute
+  job_result_ttl_hours: 24
+  job_ttl_hours: 2
+  max_upload_mb: 32
+  max_job_workers: 4
+data_sources_page:
+  intro: "Every annotation below was generated against a specific genome assembly\
+    \ version and is a static snapshot \u2014 it is not refreshed automatically. If\
+    \ the underlying tool or database has been updated since, a live query against\
+    \ that resource may give different results."
+  show_assembly_table: true
+  assembly_title: Genome Assemblies
+  assembly_intro: FusariumFETA covers 31 genotypes of Fusarium. Gene model ID prefixes
+    are used to detect automatically which genotype a submitted gene list belongs
+    to.
+  genome_rows:
+  - genotype: Fusarium_acutatum_NRRL13308
+    id_prefix: FACUT000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_avenaceum_NRRL54939
+    id_prefix: FAVEN000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_avenaceum_WV21P1A
+    id_prefix: FAVEN005v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_coffeatum_FIESC_28
+    id_prefix: FCOFF000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_culmorum_Class2_1B
+    id_prefix: FCULM004v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_duplospermum_NRRL62584
+    id_prefix: FDUPL000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_flagelliforme_FIESC12
+    id_prefix: FFLAG000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_fujikuroi_IMI58289
+    id_prefix: FFUJI000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_graminearum_PH_1
+    id_prefix: FGRAM000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_mangiferae_MRC7560
+    id_prefix: FMANG001v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_musae_F31
+    id_prefix: FMUSA000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_odoratissimum_Indo_1
+    id_prefix: FODOR000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_oxysporum_4287
+    id_prefix: FOXYS000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_oxysporum_Fo47
+    id_prefix: FOXYS002v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_poae_DAOMC252244
+    id_prefix: FPOAE002v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_poae_NRRL26941
+    id_prefix: FPOAE001v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_proliferatum_ET1
+    id_prefix: FPROL024v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_pseudograminearum_Class2_1C
+    id_prefix: FPGRA003v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_pseudograminearum_NRRL62612
+    id_prefix: FPGRA000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_redolens_MPI_CAGE_AT_0023
+    id_prefix: FREDO001v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_sporotrichioides_NRRL3299
+    id_prefix: FSPOR000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_sporotrichioides_S17_16
+    id_prefix: FSPOR001v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_subglutinans_FV62720
+    id_prefix: FSUBG008v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_subglutinans_NRRL66333
+    id_prefix: FSUBG000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_tjaetaba_NRRL66243
+    id_prefix: FTJAE000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_vanettenii_77_13_4
+    id_prefix: FVANE000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_vanettenii_Fs6.1
+    id_prefix: FVANE001v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_venenatum_A3_5
+    id_prefix: FVENE001v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_venenatum_MPI_CAGE_CH_0201
+    id_prefix: FVENE003v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_verticillioides_7600
+    id_prefix: FVERT000v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  - genotype: Fusarium_verticillioides_ITEM10027
+    id_prefix: FVERT006v1
+    assembly: ''
+    link_label: ''
+    link_url: ''
+  sections:
+  - title: GO Terms
+    intro: ''
+    cards:
+    - name: Funannotate GO Terms
+      description: Gene Ontology terms describing molecular function, biological process
+        and cellular component.
+      applies_to: All genotypes
+      version: ''
+      link_label: ''
+      link_url: ''
+      citations: []
+  - title: Subcellular Localization
+    intro: ''
+    cards:
+    - name: Funannotate Localization
+      description: Predicted subcellular localization of each protein product.
+      applies_to: All genotypes
+      version: ''
+      link_label: ''
+      link_url: ''
+      citations: []
+  - title: Protein Domains
+    intro: ''
+    cards:
+    - name: Funannotate InterPro Domains
+      description: Protein family, domain and functional-site assignments from InterProScan,
+        which searches a member database consortium (Pfam, PANTHER, PROSITE and others)
+        in one pass.
+      applies_to: All genotypes
+      version: ''
+      link_label: ''
+      link_url: ''
+      citations: []
+    - name: Funannotate Pfam Domains
+      description: Protein families and domains from Pfam, defined by curated hidden
+        Markov models built from multiple sequence alignments.
+      applies_to: All genotypes
+      version: ''
+      link_label: ''
+      link_url: ''
+      citations: []
+  - title: Enzyme Commission
+    intro: ''
+    cards:
+    - name: Funannotate EC Numbers
+      description: Enzyme Commission numbers assigning genes to enzymatic reaction
+        classes.
+      applies_to: All genotypes
+      version: ''
+      link_label: ''
+      link_url: ''
+      citations: []
+  - title: RNA-Seq Datasets
+    intro: ''
+    cards:
+    - name: Your own results
+      description: "Upload a differential-expression table from edgeR, DESeq2 or a\
+        \ similar tool, map its columns, and draw a volcano plot. Nothing is stored\
+        \ server-side \u2014 the file is read for the duration of your session only."
+      applies_to: ''
+      version: ''
+      link_label: ''
+      link_url: ''
+      citations: []
+faq_page:
+  intro: ''
+  sections:
+  - title: General
+    items:
+    - question: What is FusariumFETA?
+      answer: <p>FusariumFETA is a functional enrichment tool for <em>Fusarium</em>.
+        Give it a list of gene models and it tests whether any annotation category
+        (GO Terms, Subcellular Localization, Protein Domains and Enzyme Commission)
+        is statistically over- or under-represented in that list relative to a background
+        gene set.</p>
+      open_by_default: true
+    - question: Which genotypes are supported?
+      answer: <p>Fusarium_acutatum_NRRL13308, Fusarium_avenaceum_NRRL54939, Fusarium_avenaceum_WV21P1A,
+        Fusarium_coffeatum_FIESC_28, Fusarium_culmorum_Class2_1B, Fusarium_duplospermum_NRRL62584,
+        Fusarium_flagelliforme_FIESC12, Fusarium_fujikuroi_IMI58289, Fusarium_graminearum_PH_1,
+        Fusarium_mangiferae_MRC7560, Fusarium_musae_F31, Fusarium_odoratissimum_Indo_1,
+        Fusarium_oxysporum_4287, Fusarium_oxysporum_Fo47, Fusarium_poae_DAOMC252244,
+        Fusarium_poae_NRRL26941, Fusarium_proliferatum_ET1, Fusarium_pseudograminearum_Class2_1C,
+        Fusarium_pseudograminearum_NRRL62612, Fusarium_redolens_MPI_CAGE_AT_0023,
+        Fusarium_sporotrichioides_NRRL3299, Fusarium_sporotrichioides_S17_16, Fusarium_subglutinans_FV62720,
+        Fusarium_subglutinans_NRRL66333, Fusarium_tjaetaba_NRRL66243, Fusarium_vanettenii_77_13_4,
+        Fusarium_vanettenii_Fs6.1, Fusarium_venenatum_A3_5, Fusarium_venenatum_MPI_CAGE_CH_0201,
+        Fusarium_verticillioides_7600, Fusarium_verticillioides_ITEM10027, with <strong>Fusarium_graminearum_PH_1</strong>
+        as the reference. The genotype is detected automatically from the gene model
+        ID prefix in your list.</p>
+      open_by_default: false
+    - question: How do I cite this tool?
+      answer: <p>TBD</p>
+      open_by_default: false
+  - title: Input & Setup
+    items:
+    - question: What format should my gene list be in?
+      answer: <p>One gene model ID per line, pasted into the box or uploaded as a
+        plain text file. IDs should match the naming convention used by this instance's
+        annotations (e.g. the <code>FACUT000v1</code> prefix for Fusarium_acutatum_NRRL13308).</p>
+      open_by_default: false
+    - question: What is the background gene set?
+      answer: <p>By default, every gene in the genotype's annotation set. Enrichment
+        is always relative to that background, so a term is 'enriched' only in comparison
+        to how often it occurs genome-wide.</p>
+      open_by_default: false
+    - question: Some of my genes weren't recognised. Why?
+      answer: "<p>An ID is dropped if it isn't present in the chosen genotype's annotation\
+        \ set \u2014 usually a different genotype's prefix, a transcript-level suffix,\
+        \ or a gene model retired in the assembly version used here. The count of\
+        \ matched and unmatched IDs is reported with your results.</p>"
+      open_by_default: false
+  - title: Statistics
+    items:
+    - question: Which test is used?
+      answer: '<p>Fisher''s Exact Test on a 2&times;2 contingency table: genes in
+        your list with and without the term, against background genes with and without
+        the term. Both tails are reported, so you can look at over- and under-representation.</p>'
+      open_by_default: false
+    - question: How is multiple testing handled?
+      answer: <p>Benjamini-Hochberg FDR correction is applied by default, at a cutoff
+        of 0.05. You can switch between Benjamini-Hochberg and Bonferroni on the enrichment
+        page.</p>
+      open_by_default: false
+    - question: What do over- and under-enrichment mean?
+      answer: <p>Over-enriched terms occur in your gene list more often than the background
+        rate would predict; under-enriched terms occur less often. Every chart has
+        a toggle between the two.</p>
+      open_by_default: false
+  - title: RNA-Seq Analysis
+    items:
+    - question: Can I use my own differential expression results?
+      answer: <p>Yes. Upload an edgeR, DESeq2 or similar output table on the RNA-Seq
+        page and tell it which columns hold the gene ID, log fold-change and significance
+        value.</p>
+      open_by_default: false
+    - question: Can I send differentially expressed genes straight to enrichment?
+      answer: <p>Yes. After drawing a volcano plot, use the extract panel to send
+        up-regulated, down-regulated or all significant genes to the enrichment page
+        in one click.</p>
+      open_by_default: false
+  - title: Results & Downloads
+    items:
+    - question: What can I download?
+      answer: "<p>Every results table downloads as TSV, and every chart as PNG or\
+        \ SVG \u2014 the SVG is vector, so it can be edited in Illustrator or Inkscape\
+        \ for a figure.</p>"
+      open_by_default: false
+    - question: What do the charts show?
+      answer: <p>A bar chart of the most significant terms, a dot plot showing fold
+        enrichment against significance with point size for gene count, and a term-gene
+        network linking each enriched term to the genes from your list that carry
+        it.</p>
+      open_by_default: false
+    - question: Where do the annotations come from?
+      answer: <p>See the <a href="/data-sources">Data Sources</a> page for every annotation
+        set in this instance, what it covers and how to cite it.</p>
+      open_by_default: false
+theme:
+  preset: terracotta
+  colors:
+    primary: '#9c4a2f'
+    accent: '#dfa03a'
+    secondary: '#6b8f71'
+    background: '#faf5ef'
+    surface: '#f2e6d8'
+    text: '#241a14'
+    border: '#ddcab4'
+    highlight: '#7d5ba6'
+    warning: '#b3541e'
+  font_body: '''Inter'', sans-serif'
+  font_display: '''DM Serif Display'', serif'
+  font_mono: '''DM Mono'', monospace'
+  hero_style: gradient
+  advanced_overrides: {}
+analytics_modules: []
+data_dir: data
+output_app_name: fusarium-feta
+build:
+  output_dir: /Users/oliviahaley/Desktop/GitHub/FETABuilder/FusariumFETA
+  source_data_dir: /Users/oliviahaley/Desktop/GitHub/FETABuilder/fusarium_data/data

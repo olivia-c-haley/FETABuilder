@@ -1,0 +1,110 @@
+{% extends "base.html.j2" %}
+{% set active_page = "faq" %}
+{% block title %}{{ organism.app_title }} — FAQ{% endblock %}
+
+{# Sections and questions come from the FAQ step of FETABuilder. Each
+   question is a collapsible dropdown; answers are authored HTML, so they
+   render unescaped. #}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Frequently Asked<br><em>Questions</em></h1>
+    <p class="hero-sub">Everything you need to know to get the most out of {{ organism.app_title }}.</p>
+  </div>
+</div>
+
+<div class="page-body prose-page" style="display:block;max-width:900px;margin:0 auto;padding:2rem 1.5rem;">
+
+  {% if faq_page.intro %}<p class="ds-intro">{{ faq_page.intro }}</p>{% endif %}
+
+  {% for section in faq_page.sections %}
+  <h2 class="faq-section-title">{{ section.title }}</h2>
+  {% for item in section["items"] %}
+  <div class="faq-item{% if item.open_by_default %} open{% endif %}">
+    <button class="faq-q" type="button" onclick="toggleFaq(this)">
+      <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+      <span>{{ item.question }}</span>
+    </button>
+    <div class="faq-a">{{ item.answer|safe }}</div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+
+</div>
+
+<script>
+  function toggleFaq(btn) {
+    btn.closest(".faq-item").classList.toggle("open");
+  }
+</script>
+
+<style>
+  .faq-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.6rem;
+    overflow: hidden;
+    box-shadow: 0 1px 4px var(--shadow);
+    transition: box-shadow 0.15s;
+  }
+  .faq-item:hover { box-shadow: 0 3px 10px var(--shadow); }
+  .faq-item.open { border-color: var(--green); }
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    transition: background 0.12s;
+  }
+  .faq-q:hover { background: var(--green-pale); }
+  .faq-item.open .faq-q { background: var(--green-pale); color: var(--green-dark); }
+  .faq-chevron {
+    flex-shrink: 0;
+    width: 20px; height: 20px;
+    margin-top: 1px;
+    color: var(--green);
+    transition: transform 0.2s;
+  }
+  .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  .faq-a {
+    display: none;
+    padding: 0 1.2rem 1.1rem 1.2rem;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: #444;
+    border-top: 1px solid var(--border);
+  }
+  .faq-item.open .faq-a { display: block; }
+  .faq-a p { margin-bottom: 0.7rem; }
+  .faq-a p:last-child { margin-bottom: 0; }
+  .faq-a ul { margin: 0.4rem 0 0.7rem 1.2rem; }
+  .faq-a li { margin-bottom: 0.35rem; }
+  .faq-a code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    background: var(--cream);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+    color: var(--green-dark);
+  }
+  .faq-a strong { color: var(--ink); }
+  .faq-a a { color: var(--sky-dark); text-decoration: none; }
+  .faq-a a:hover { text-decoration: underline; }
+  .ds-intro { font-size: 0.92rem; line-height: 1.7; color: #3a3a30; margin-bottom: 1.75rem; }
+</style>
+{% endblock %}

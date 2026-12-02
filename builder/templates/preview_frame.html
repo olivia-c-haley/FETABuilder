@@ -1,0 +1,178 @@
+{#
+  Standalone preview document for the Look & Feel step. Loaded into an
+  iframe, one per page shape (landing / enrichment / faq).
+
+  It links the *real* generated stylesheet — served by the builder at
+  /wizard/look-feel/base.css straight out of generator_templates — so the
+  preview cannot drift from the app that gets generated. The theme block
+  below is the only thing the Update button rewrites: the wizard replaces
+  the contents of #theme-vars in place, which is why nothing reloads and
+  the scroll position holds.
+
+  The markup mirrors the shape of each real page rather than reproducing
+  it line for line; it exists to show colours and type, not to be an
+  interactive demo, so controls are inert.
+#}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview</title>
+  <link id="theme-fonts" rel="stylesheet" href="{{ fonts_href }}">
+  <link rel="stylesheet" href="{{ url_for('look_feel_base_css') }}">
+  <style id="theme-vars">{{ theme_css }}</style>
+  {# Pages that carry their own <style> block (the FAQ dropdowns) get it
+     verbatim out of the generator template, so the preview shows the same
+     rules the generated page will. #}
+  <style>{{ page_css }}</style>
+  <style>
+    /* Preview-only: the mini window is ~700px wide, so scale everything
+       down and stop the layout from collapsing to its mobile form. */
+    html { font-size: 12px; }
+    body { min-width: 700px; }
+    .page-body { grid-template-columns: 260px 1fr; }
+    a { cursor: default; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logos">
+    <a class="nav-brand" href="#"><span class="nav-brand-text">{{ app_title }}</span></a>
+  </div>
+  <div class="nav-links">
+    <a href="#"{% if page == 'landing' %} class="active"{% endif %}>Home</a>
+    <a href="#"{% if page == 'enrichment' %} class="active"{% endif %}>Enrichment</a>
+    <a href="#">Data Sources</a>
+    <a href="#"{% if page == 'faq' %} class="active"{% endif %}>FAQ</a>
+  </div>
+</nav>
+
+{% if page == 'landing' %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Functional Enrichment Term Analysis</div>
+      <h1>{{ app_title }}</h1>
+      <p class="hero-sub">A suite of tools for exploring gene functional enrichment<br>in
+        <em style="color:var(--gold);font-style:italic;">{{ organism_name }}</em>.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <div class="hero-meta-num">{{ n_genotypes }}</div>
+          <div class="hero-meta-label">{{ "Genotype" if n_genotypes == 1 else "Genotypes" }}</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-num">{{ n_sources }}</div>
+          <div class="hero-meta-label">Ontology Sources</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-num">Free</div>
+          <div class="hero-meta-label">Open access</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="content">
+  <div class="section-eyebrow" style="margin-bottom:0.75rem;">Available Tools</div>
+  <div class="tool-card-grid">
+    <a href="#" class="tool-card" style="--tool-color:var(--green-light);">
+      <span class="tool-card-name">Enrichment Analysis</span>
+      <span class="tool-card-desc">Test a gene list against configured ontology sources and visualize the results.</span>
+    </a>
+    <a href="#" class="tool-card" style="--tool-color:var(--peach);">
+      <span class="tool-card-name">RNA-Seq Analysis</span>
+      <span class="tool-card-desc">Browse curated datasets, or upload your own differential-expression table.</span>
+    </a>
+    <a href="#" class="tool-card" style="--tool-color:var(--gold);">
+      <span class="tool-card-name">Other Analytics</span>
+      <span class="tool-card-desc">Additional gene-set analyses beyond term enrichment.</span>
+    </a>
+  </div>
+</div>
+
+{% elif page == 'enrichment' %}
+<div class="page-body">
+  <aside class="sidebar">
+    <div class="step-block">
+      <div class="step-title"><div class="step-num">1</div><div class="step-label">Paste your gene list</div></div>
+      <textarea rows="4" style="width:100%;">Gene00001&#10;Gene00002&#10;Gene00003</textarea>
+      <div class="gene-count">3 genes</div>
+    </div>
+    <div class="step-block">
+      <div class="step-title"><div class="step-num">2</div><div class="step-label">Enrichment type</div></div>
+      <select style="width:100%;"><option>Gene Ontology</option><option>Pathways</option></select>
+    </div>
+    <div class="step-block">
+      <div class="step-title"><div class="step-num">3</div><div class="step-label">Multiple-testing correction</div></div>
+      <div class="pvalue-select-row">
+        <label class="radio-chip"><input type="radio" name="ev"> Bonferroni</label>
+        <label class="radio-chip"><input type="radio" name="ev" checked> Benjamini&ndash;Hochberg</label>
+      </div>
+    </div>
+    <button class="run-btn" type="button">Run Enrichment Analysis</button>
+  </aside>
+  <main class="results-panel">
+    <div class="stats-bar">
+      <div class="stat-chip"><span class="stat-chip-label">Terms tested</span><span class="stat-chip-val">1,204</span></div>
+      <div class="stat-chip"><span class="stat-chip-label">Significant</span><span class="stat-chip-val">37</span></div>
+      <div class="stat-chip"><span class="stat-chip-label">Cutoff</span><span class="stat-chip-val">0.05</span></div>
+    </div>
+    <div class="chart-section">
+      <div class="chart-header">
+        <div class="chart-title">Top enriched terms</div>
+        <div class="chart-actions">
+          <button class="fig-btn" type="button">Bar</button>
+          <button class="fig-btn" type="button">Dot</button>
+          <button class="dl-btn" type="button">Download</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Term</th><th>Name</th><th>Genes</th><th>p-value</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>GO:0009733</td><td>response to auxin</td><td>12</td><td>3.1e-07</td><td><span class="badge badge-over">over</span></td></tr>
+            <tr><td>GO:0006952</td><td>defense response</td><td>9</td><td>1.4e-05</td><td><span class="badge badge-over">over</span></td></tr>
+            <tr><td>GO:0005975</td><td>carbohydrate metabolism</td><td>4</td><td>2.7e-03</td><td><span class="badge badge-under">under</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+{% else %}
+<div class="content prose-page">
+  <div class="faq-section-title">Getting Started</div>
+  <div class="faq-item open">
+    <button class="faq-q" type="button">What does this tool do?
+      <span class="faq-chevron">&#9662;</span></button>
+    <div class="faq-a"><p>It tests whether the genes in your list share annotation terms more often
+      than you would expect from the genome as a whole.</p></div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" type="button">What gene identifiers should I paste in?
+      <span class="faq-chevron">&#9662;</span></button>
+    <div class="faq-a"><p>Gene model identifiers, one per line.</p></div>
+  </div>
+  <div class="faq-section-title">Statistics</div>
+  <div class="faq-item">
+    <button class="faq-q" type="button">Which correction should I use?
+      <span class="faq-chevron">&#9662;</span></button>
+    <div class="faq-a"><p>Benjamini&ndash;Hochberg by default.</p></div>
+  </div>
+</div>
+{% endif %}
+
+<footer>
+  <div class="footer-left">{{ app_title }} &middot; {{ organism_name }}</div>
+  <div class="footer-right">Generated with FETABuilder</div>
+</footer>
+
+<script>
+  document.querySelectorAll(".faq-q").forEach(function (b) {
+    b.addEventListener("click", function () { b.parentElement.classList.toggle("open"); });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% extends "wizard_base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}FETABuilder — Ontology Sources{% endblock %}
+{% block content %}
+<h1 class="step-title">Ontology / annotation sources</h1>
+<p class="step-sub">
+  Add one row per functional-annotation source you want enrichment to run against (GO, KEGG, Pfam,
+  InterProScan, or anything custom). This list is <strong>not</strong> hardcoded — add as many or as few
+  as your species has. Every file needs at least <code>GENE_MODEL</code>, <code>LABEL</code>, and
+  <code>NAME</code> columns (<code>GENE_MODEL</code> may be semicolon-joined when a term is shared across
+  genes).
+</p>
+
+<form method="post" id="wizard-step-form">
+  {# data-next-uid continues past the server-rendered rows (et0..etN-1) so
+     a row added in the browser can't collide with an existing one. #}
+  <div class="card" id="enrichment-types-card" data-next-uid="{{ state.enrichment_types|length }}">
+    <h2 class="card-title">Enrichment Types</h2>
+    <p class="hint">
+      The controlled list of checkboxes shown on the generated app's enrichment page (e.g. "GO Terms",
+      "Pathway", "Protein Domains"). Every ontology source below picks one of these via its Enrichment
+      Type dropdown. Sources that pick the <strong>same</strong> Enrichment Type get grouped into one
+      checkbox row with a dropdown to choose which source's calls to use for that run (mirroring
+      MaizeFETA's grouped GOMAP/PANNZER/EnTAP GO sources) — give a source its own Enrichment Type to keep
+      it on its own row.
+    </p>
+    {# Add / remove / rename here is handled entirely in the browser
+       (addEnrichmentType, removeEnrichmentType, syncEnrichmentTypeOptions
+       in wizard.js): the rows are plain `et_name` inputs that ride along
+       with this form's next submit, and the per-source Enrichment Type
+       dropdowns below are rebuilt live as you type. Nothing on this card
+       reloads the page, so editing it never scrolls you back to the top. #}
+    <div id="enrichment-types-list">
+      {% for et in state.enrichment_types %}
+      <div class="repeat-item enrichment-type-row" data-et-uid="et{{ loop.index0 }}">
+        <span class="repeat-index">{{ loop.index }}</span>
+        <button type="button" class="remove-btn" onclick="removeEnrichmentType(this)">Remove</button>
+        <div class="field-row">
+          <input type="text" name="et_name" value="{{ et.name }}" placeholder="e.g. GO Terms, Pathway, Protein Domains"
+                 oninput="syncEnrichmentTypeOptions()">
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn-ghost" onclick="addEnrichmentType()">+ Add another enrichment type</button>
+  </div>
+
+  <div class="card">
+    {% for s in state.ontology_sources %}
+    <div class="repeat-item" data-row="{{ loop.index0 }}">
+      <span class="repeat-index">{{ loop.index }}</span>
+      {% if state.ontology_sources|length > 1 %}
+      <button type="submit" name="action" value="remove_source_{{ loop.index0 }}" class="remove-btn">Remove</button>
+      {% endif %}
+      <div class="field-grid">
+        <div class="field-row">
+          <label>Key *</label>
+          <input type="text" name="key" value="{{ s.key }}" placeholder="e.g. go, pfam, kegg">
+          <div class="hint">Internal identifier used in the generated app's routes, JS, and data filenames — lowercase, no spaces (e.g. "go", "pfam", "custom_traits"). Not shown to end users; the Display label below is.</div>
+        </div>
+        <div class="field-row">
+          <label>Display label *</label>
+          <input type="text" name="label" value="{{ s.label }}" placeholder="e.g. Gene Ontology">
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field-row">
+          <label>File pattern * {{ macros.example_file_link('ontology_source') }}</label>
+          <input type="text" name="file_pattern" value="{{ s.file_pattern }}" placeholder="e.g. {prefix}_go.tsv or go.tsv"
+                 oninput="updateFilePatternPreview({{ loop.index0 }})"
+                 onblur="checkFileField(this, 'ontology_source', {step: 'ontology', genotype: '{{ state.genotypes[state.reference_genotype_index].id if state.genotypes else '' }}', columnMapFieldId: 'ont_column_map_{{ loop.index0 }}'})">
+          <div class="hint">Relative to your prepared data folder (the one set on the Organism step), not to a genotype's own folder: to keep files in per-genotype folders, write the folder into the pattern, e.g. <code>{genotype}/{prefix}_go.tsv</code>. May include <code>{id}</code> / <code>{prefix}</code> (the genotype's short ID prefix, e.g. "FGRAM000v1" — usually what filenames are actually keyed by) and/or <code>{genome}</code> / <code>{genotype}</code> (its long name, e.g. "Fusarium_graminearum_PH_1"). Checked against the reference genotype's copy — expects <code>GENE_MODEL</code>, <code>LABEL</code>, <code>NAME</code> columns. If your file uses different header names, blur the field (or use "Verify files" below) and FETABuilder will offer to map them.</div>
+          <div class="file-pattern-preview" id="ont_pattern_preview_{{ loop.index0 }}" data-example-id="{{ state.genotypes[state.reference_genotype_index].id if state.genotypes else '' }}" data-example-prefix="{{ state.genotypes[state.reference_genotype_index].id_prefix if state.genotypes else '' }}"></div>
+          <input type="hidden" name="column_map" id="ont_column_map_{{ loop.index0 }}" value='{{ (s.column_map or {})|tojson }}'>
+        </div>
+        <div class="field-row">
+          <label>Delimiter</label>
+          <select name="delimiter">
+            <option value="\t" {% if s.delimiter == '\t' %}selected{% endif %}>Tab</option>
+            <option value="," {% if s.delimiter == ',' %}selected{% endif %}>Comma</option>
+            <option value=";" {% if s.delimiter == ';' %}selected{% endif %}>Semicolon</option>
+            <option value="|" {% if s.delimiter == '|' %}selected{% endif %}>Pipe</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field-row">
+          <label>Applies to genotypes</label>
+          {{ macros.genotype_pills('genotypes', 'ont_' ~ loop.index0, state.genotypes|map(attribute='id')|reject('equalto','')|list, s.genotypes) }}
+          <div class="hint">Click a pill to remove that genotype from this source's scope; click again (or Reset) to re-add it. All pills active = every configured genotype.</div>
+        </div>
+        <div class="field-row">
+          <label>Enrichment Type *</label>
+          {# onchange records *which* enrichment-type row was picked, so a
+             later rename of that type keeps this source pointed at it even
+             though the option value (its slug) changes. #}
+          <select name="category" onchange="rememberCategoryChoice(this)">
+            <option value="">— select —</option>
+            {% for et in state.enrichment_types %}
+            {% if et.name.strip() %}
+            <option value="{{ et.name|slugify_et }}" {% if s.category == et.name|slugify_et %}selected{% endif %}>{{ et.name }}</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+          <div class="hint">
+            Sources sharing an Enrichment Type share one checkbox row + dropdown on the generated app's
+            enrichment page. Example — MaizeFETA gives GOMAP, PANNZER, and EnTAP GO annotations the same
+            "GO Terms" type, so the enrichment page shows one "GO Terms" checkbox with a dropdown to pick
+            which method's calls to use, instead of three separate checkboxes. Don't see the type you want?
+            Add it to the Enrichment Types card above.
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Notes (optional)</label>
+        <input type="text" name="notes" value="{{ s.notes }}">
+      </div>
+      <button type="button" class="btn-ghost" onclick="verifyFiles({{ loop.index0 }})">Verify files</button>
+      <div class="sniff-result"></div>
+    </div>
+    {% endfor %}
+    <button type="submit" name="action" value="add_source" class="btn-ghost">+ Add another source</button>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='genotypes') }}"
+       onclick="return gotoStep(event, 'genotypes')">&larr; Back</a>
+    <div class="right-group"><button class="btn btn-primary" type="submit" name="action" value="next">Next: RNA-Seq &rarr;</button></div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "wizard_base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}FETABuilder — Genotypes{% endblock %}
+{% block content %}
+<h1 class="step-title">Genotypes / backgrounds</h1>
+<p class="step-sub">
+  Add one row per genotype, accession, or background your instance should support (a single-genotype
+  species just needs one row). <strong>ID prefix</strong> is the substring at the start of a gene ID that
+  identifies which genotype it belongs to — FETABuilder uses this to auto-detect a genotype from a pasted
+  gene list, the way MaizeFETA's <code>genotypes.txt</code> maps NAM-line prefixes.
+</p>
+
+<form method="post" enctype="multipart/form-data" id="wizard-step-form">
+  <div class="card upload-card">
+    <label for="genotypes_txt_upload" style="font-weight:700;">Have a <code>genotypes.txt</code> already? Upload it.</label>
+    <p class="hint" style="margin-top:0.2rem;">
+      Tab- or comma-separated, with <code>PREFIX</code> and <code>GENOTYPE</code> columns (matching MaizeFETA's
+      <code>data/genotypes.txt</code> convention) — one row per genotype. Uploading replaces the rows below with
+      one card per detected genotype, pre-filled with its ID and ID prefix. You can still edit file paths
+      afterward.
+    </p>
+    <div class="field-grid" style="align-items:end;">
+      <div class="field-row">
+        <input type="file" id="genotypes_txt_upload" name="genotypes_txt_upload" accept=".txt,.tsv,.csv">
+      </div>
+      <div class="field-row">
+        <button type="button" class="btn-ghost" onclick="importGenotypesTxt(this)">Import genotypes.txt &rarr;</button>
+      </div>
+    </div>
+    <input type="hidden" name="column_map" id="genotypes_column_map">
+    <input type="hidden" name="gene_model_pattern" id="genotypes_gene_model_pattern">
+  </div>
+
+  <div class="card">
+    {% for g in state.genotypes %}
+    <div class="repeat-item" data-row="{{ loop.index0 }}">
+      <span class="repeat-index">{{ loop.index }}</span>
+      {% if state.genotypes|length > 1 %}
+      <button type="submit" name="action" value="remove_genotype_{{ loop.index0 }}" class="remove-btn">Remove</button>
+      {% endif %}
+      <div class="field-grid">
+        <div class="field-row">
+          <label>Genotype ID *</label>
+          <input type="text" name="id" id="id_{{ loop.index0 }}" value="{{ g.id }}" placeholder="e.g. B73, TOY">
+        </div>
+        <div class="field-row">
+          <label>ID prefix *</label>
+          <input type="text" name="id_prefix" value="{{ g.id_prefix }}" placeholder="e.g. Zm00001eb">
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field-row">
+          <label>Gene model file {{ macros.example_file_link('gene_model') }}</label>
+          <input type="text" name="gene_model_file" id="gene_model_file_{{ loop.index0 }}" value="{{ g.gene_model_file }}" placeholder="defaults to &lt;id&gt;.tsv"
+                 onblur="checkFileField(this, 'gene_model', {step: 'genotypes', genotype: (document.getElementById('id_{{ loop.index0 }}')||{}).value, filePattern: this.value || '{{ g.id }}.tsv'})">
+          <div class="hint">The full gene model list for this genotype (one <code>GENE_MODEL</code> ID per row) — used as the <strong>statistical background</strong> for enrichment (every gene that could have been drawn), and to flag genes a pasted query list doesn't recognize. A bare filename (e.g. <code>{{ g.id }}.tsv</code>) lives inside this genotype's own <code>data/{{ g.id }}/</code> folder; a path containing <code>/</code> (e.g. <code>gene_lists/{{ g.id }}_gene_lists.txt</code>) is instead resolved from one shared folder under <code>data/</code>.</div>
+        </div>
+      </div>
+      {% if state.genotypes|length > 1 %}
+      <div class="reference-pick">
+        <input type="radio" name="reference_genotype_index" value="{{ loop.index0 }}" id="ref_{{ loop.index0 }}" {% if loop.index0 == state.reference_genotype_index %}checked{% endif %}>
+        <label for="ref_{{ loop.index0 }}" style="font-weight:600;">Use as reference genotype</label>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" name="action" value="add_genotype" class="btn-ghost">+ Add another genotype</button>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='organism') }}"
+       onclick="return gotoStep(event, 'organism')">&larr; Back</a>
+    <div class="right-group"><button class="btn btn-primary" type="submit" name="action" value="next">Next: Ontology Sources &rarr;</button></div>
+  </div>
+</form>
+{% endblock %}

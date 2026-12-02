@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}FETABuilder{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/wizard.css') }}">
+<script src="{{ url_for('static', filename='js/wizard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/column_mapper.js') }}"></script>
+</head>
+<body>
+<div class="wizard-shell">
+  <header class="wizard-header">
+    <div>
+      <div class="brand">FETA<em>Builder</em></div>
+      <div class="tagline">Scaffold a standalone FETA instance for your own species — no Flask required.</div>
+    </div>
+    <div style="font-size:0.78rem;"><a href="/wizard/reset" onclick="return confirm('Discard all wizard progress and start over?')">Start over</a></div>
+  </header>
+
+  <nav class="step-tracker">
+    {% for s in steps %}
+      {% if s.key == active_step %}
+      <span class="active">{{ loop.index }}. {{ s.label }}</span>
+      {% elif s.visited %}
+      {# gotoStep submits the current step's form first (action="goto_<key>")
+         so switching steps keeps whatever is typed here; it falls back to
+         plain navigation on a page with no step form. #}
+      <a class="done" href="{{ url_for('wizard_step', step=s.key) }}"
+         onclick="return gotoStep(event, '{{ s.key }}')">{{ loop.index }}. {{ s.label }}</a>
+      {% else %}
+      <span>{{ loop.index }}. {{ s.label }}</span>
+      {% endif %}
+    {% endfor %}
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ 'error' if category == 'error' else ('warn' if category == 'warn' else 'ok') }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <details class="builder-log" id="builder-log" {% if builder_log %}open{% endif %}>
+    <summary>
+      Builder's Log
+      <span class="builder-log-count{% if builder_log|selectattr('level','equalto','error')|list %} has-errors{% elif builder_log|selectattr('level','equalto','warn')|list %} has-warnings{% endif %}" id="builder-log-count">{{ builder_log|length }}</span>
+    </summary>
+    <div class="builder-log-body" id="builder-log-body">
+      {% include "_builder_log_entries.html" %}
+    </div>
+  </details>
+
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

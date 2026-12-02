@@ -1,0 +1,76 @@
+{% extends "wizard_base.html" %}
+{% block title %}FETABuilder — Organism{% endblock %}
+{% block content %}
+<h1 class="step-title">Organism &amp; app basics</h1>
+<p class="step-sub">Tell FETABuilder what species this instance is for, and where things live on disk. You can leave the data-related paths blank and fill them in later — nothing here is checked against real files yet.</p>
+
+<div class="card edit-existing-banner">
+  <div class="edit-existing-row">
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('wizard_upload_config') }}" id="edit-existing-form">
+      <input type="file" id="config_yaml_upload" name="config_yaml_upload" accept=".yaml,.yml" style="display:none;" onchange="submitEditExistingForm(this)">
+      <button type="button" class="btn btn-secondary" onclick="document.getElementById('config_yaml_upload').click();">&#128194; Edit Existing App</button>
+    </form>
+    <p class="hint">Already generated a FETA instance? Upload its <code>config.yaml</code> — written into the generated app's folder, or downloadable from the Review step — to load every setting back into the wizard for editing.</p>
+  </div>
+</div>
+
+<form method="post" id="wizard-step-form">
+  <div class="card">
+    <div class="field-row">
+      <label for="display_name">Organism display name *</label>
+      <input type="text" id="display_name" name="display_name" value="{{ state.organism.display_name }}" placeholder="e.g. Sorghum bicolor" required>
+      <div class="hint">Shown throughout the generated app's UI (hero text, page titles, FAQ).</div>
+    </div>
+    <div class="field-row">
+      <label for="common_name">Common name</label>
+      <input type="text" id="common_name" name="common_name" value="{{ state.organism.common_name }}" placeholder="e.g. sorghum">
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label for="app_title">App title</label>
+        <input type="text" id="app_title" name="app_title" value="{{ state.organism.app_title }}" placeholder="FETA">
+        <div class="hint">Shown in the nav bar and browser tab. Defaults to "FETA".</div>
+      </div>
+      <div class="field-row">
+        <label for="logo_path">Logo file path (optional)</label>
+        <input type="text" id="logo_path" name="logo_path" value="{{ state.organism.logo_path }}" placeholder="/path/to/logo.png"
+               onblur="checkFileField(this, 'logo', {step: 'organism', path: this.value})">
+      </div>
+    </div>
+    <div class="field-row">
+      <label for="citation">Citation (optional)</label>
+      <textarea id="citation" name="citation" rows="2" placeholder="Shown as a citation banner on the landing page, if provided.">{{ state.organism.citation }}</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field-row">
+      <label for="source_data_dir">Path to your prepared data folder (optional)</label>
+      <input type="text" id="source_data_dir" name="source_data_dir" value="{{ state.source_data_dir }}" placeholder="/path/to/my_species_data">
+      <div class="hint">
+        If you already have your annotation TSVs laid out as <code>&lt;genotype&gt;/&lt;file&gt;</code>
+        (matching what you'll describe in the Genotypes and Ontology Sources steps), point FETABuilder at
+        that folder and it will be copied into the generated app's <code>data/</code> directory, and used
+        to sample real gene IDs for the ontology-source file checker. Leave blank to generate an empty
+        <code>data/</code> scaffold you populate by hand afterward.
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label for="output_dir">Where to generate the app *</label>
+        <input type="text" id="output_dir" name="output_dir" value="{{ state.output_dir }}" placeholder="/path/to/my_species_feta" required>
+      </div>
+      <div class="field-row">
+        <label for="output_app_name">Internal app name</label>
+        <input type="text" id="output_app_name" name="output_app_name" value="{{ state.output_app_name }}" placeholder="feta">
+        <div class="hint">Lowercase, letters/numbers/dash/underscore only. Used only in generated file headers.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <span></span>
+    <div class="right-group"><button class="btn btn-primary" type="submit">Next: Genotypes &rarr;</button></div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "wizard_base.html" %}
+{% block title %}FETABuilder — Statistics{% endblock %}
+{% block content %}
+<h1 class="step-title">Statistics defaults</h1>
+<p class="step-sub">
+  Every enrichment query runs a Fisher's Exact Test with a multiple-testing correction. Choose which
+  correction method(s) users can pick between in the generated app, and what's selected by default.
+</p>
+
+<form method="post" id="wizard-step-form">
+  <div class="card">
+    <div class="checkbox-row">
+      <input type="checkbox" id="allow_bh" name="allow_benjamini_hochberg" {% if state.stats.allow_benjamini_hochberg %}checked{% endif %}>
+      <label for="allow_bh">Allow Benjamini&ndash;Hochberg (FDR) correction</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="allow_bonf" name="allow_bonferroni" {% if state.stats.allow_bonferroni %}checked{% endif %}>
+      <label for="allow_bonf">Allow Bonferroni correction</label>
+    </div>
+    <div class="field-grid" style="margin-top:1rem;">
+      <div class="field-row">
+        <label>Default correction method</label>
+        <select name="default_correction">
+          <option value="benjamini-hochberg" {% if state.stats.default_correction == 'benjamini-hochberg' %}selected{% endif %}>Benjamini&ndash;Hochberg</option>
+          <option value="bonferroni" {% if state.stats.default_correction == 'bonferroni' %}selected{% endif %}>Bonferroni</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Default p-value cutoff</label>
+        <select name="default_pvalue_cutoff">
+          {% for v in ["0.1", "0.05", "0.01", "0.001", "0.0001"] %}
+          <option value="{{ v }}" {% if state.stats.default_pvalue_cutoff|string == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="step-title" style="font-size:1.1rem;margin-top:1.75rem;">REST API &amp; request limits</h2>
+  <p class="step-sub">
+    The generated app can expose a read-only <code>/api/v1</code> surface — submit an enrichment job, upload a
+    background, fetch a result as JSON — plus an <code>/api</code> documentation page describing it. The limits
+    below apply whether or not the API is on: they bound what one request, or an abandoned job, can cost the server.
+  </p>
+
+  <div class="card">
+    <div class="checkbox-row">
+      <input type="checkbox" id="api_enabled" name="api_enabled" {% if state.api.enabled %}checked{% endif %}>
+      <label for="api_enabled">Include the <code>/api/v1</code> endpoints and the API documentation page</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="api_rate_limit" name="api_rate_limit_enabled" {% if state.api.rate_limit_enabled %}checked{% endif %}>
+      <label for="api_rate_limit">Rate-limit the compute-heavy routes per IP
+        <span class="field-hint">adds <code>flask-limiter</code> to the generated app's requirements</span></label>
+    </div>
+
+    <div class="field-grid" style="margin-top:1rem;">
+      <div class="field-row">
+        <label>Enrichment submissions</label>
+        <input type="text" name="api_enrichment_rate_limit" value="{{ state.api.enrichment_rate_limit }}" placeholder="10 per minute">
+      </div>
+      <div class="field-row">
+        <label>Background uploads</label>
+        <input type="text" name="api_background_rate_limit" value="{{ state.api.background_rate_limit }}" placeholder="20 per minute">
+      </div>
+      <div class="field-row">
+        <label>Other analytics requests</label>
+        <input type="text" name="api_analytics_rate_limit" value="{{ state.api.analytics_rate_limit }}" placeholder="20 per minute">
+      </div>
+      <div class="field-row">
+        <label>Keep API job results for (hours)</label>
+        <input type="number" min="1" name="api_job_result_ttl_hours" value="{{ state.api.job_result_ttl_hours }}">
+      </div>
+      <div class="field-row">
+        <label>Max upload size (MB)</label>
+        <input type="number" min="1" name="api_max_upload_mb" value="{{ state.api.max_upload_mb }}">
+      </div>
+      <div class="field-row">
+        <label>Concurrent enrichment jobs</label>
+        <input type="number" min="1" max="64" name="api_max_job_workers" value="{{ state.api.max_job_workers }}">
+      </div>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='analytics') }}"
+       onclick="return gotoStep(event, 'analytics')">&larr; Back</a>
+    <div class="right-group"><button class="btn btn-primary" type="submit">Next: Data Sources Page &rarr;</button></div>
+  </div>
+</form>
+{% endblock %}

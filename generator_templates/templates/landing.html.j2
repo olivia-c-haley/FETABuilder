@@ -1,0 +1,83 @@
+{% extends "base.html.j2" %}
+{% set active_page = "landing" %}
+{% block title %}{{ organism.app_title }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <h1>Functional Enrichment<br><em>Term Analysis</em></h1>
+      <p class="hero-sub">A suite of tools for exploring gene functional enrichment<br>in <em style="color:var(--gold);font-style:italic;">{{ organism.display_name }}</em>{% if organism.common_name %} ({{ organism.common_name }}){% endif %}.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <div class="hero-meta-num">{{ genotypes|length }}</div>
+          <div class="hero-meta-label">{{ "Genotype" if genotypes|length == 1 else "Genotypes" }}</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-num">{{ ontology_sources|length }}</div>
+          <div class="hero-meta-label">Ontology Sources</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-num">Free</div>
+          <div class="hero-meta-label">Open access</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="content">
+  <div class="about-section">
+    <h2>About <em>{{ organism.app_title }}</em></h2>
+    <p>
+      {{ organism.app_title }} (Functional Enrichment Term Analysis) is a locally-hosted platform for
+      functional genomics research in <em>{{ organism.display_name }}</em>. It supports simultaneous
+      enrichment testing against multiple annotation sources{% if genotypes|length > 1 %}, across {{ genotypes|length }} genotypes{% endif %}.
+      {% if rnaseq.enabled %}It also integrates with RNA-seq differential-expression workflows, letting users
+      upload their own results (or browse pre-loaded studies) and send differentially expressed genes
+      straight into enrichment.{% endif %}
+    </p>
+    <p>
+      Results can be exported as tables, PNG, or SVG for use in publications. Choose from one of the
+      tools below to get started.
+    </p>
+  </div>
+  <div class="sidebar">
+    <h3>Choose a Tool to Get Started</h3>
+    <div class="section-eyebrow" style="margin-bottom:0.75rem;">Available Tools</div>
+    <div class="tool-card-grid">
+      <a href="/enrichment" class="tool-card" style="--tool-color:var(--green-light);">
+        <span class="tool-card-name">Enrichment Analysis</span>
+        <span class="tool-card-desc">Test a gene list against configured ontology sources and visualize
+          results as bar charts, dot plots, and concept networks.</span>
+      </a>
+      {% if rnaseq.enabled %}
+      <a href="/rnaseq" class="tool-card" style="--tool-color:var(--peach);">
+        <span class="tool-card-name">RNA-Seq Analysis</span>
+        <span class="tool-card-desc">Browse curated datasets, or upload your own differential-expression
+          results, then send differentially expressed genes directly into enrichment.</span>
+      </a>
+      {% endif %}
+      {% if analytics_modules.continuous_score or analytics_modules.categorical_strata %}
+      <a href="/analytics" class="tool-card" style="--tool-color:var(--gold);">
+        <span class="tool-card-name">Other Analytics</span>
+        <span class="tool-card-desc">Additional gene-set analyses{% if analytics_modules.continuous_score %} — {{ analytics_modules.continuous_score.label }}{% endif %}{% if analytics_modules.categorical_strata %}, {{ analytics_modules.categorical_strata.label }}{% endif %}.</span>
+      </a>
+      {% endif %}
+      <a href="/data-sources" class="tool-card" style="--tool-color:var(--sky-dark);">
+        <span class="tool-card-name">Data Sources</span>
+        <span class="tool-card-desc">Reference table of every annotation source, its coverage, and which genotypes it applies to.</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% if organism.citation %}
+<div style="max-width:1160px;margin:2rem auto 0;padding:0 2.5rem;">
+  <div class="cite-banner">
+    <div class="cite-banner-label">If you use {{ organism.app_title }} in your research, please cite:</div>
+    <p>{{ organism.citation }}</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "wizard_base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}FETABuilder — Other Analytics{% endblock %}
+{% block content %}
+<h1 class="step-title">Other analytics (optional)</h1>
+<p class="step-sub">
+  The generated app can offer up to two additional built-in gene-set analyses beyond enrichment, each
+  independently toggleable — modeled on MaizeFETA's PSAURON and Phylostratr integrations. Enable either
+  or both, or skip this step entirely.
+</p>
+
+<form method="post" id="wizard-step-form">
+  <div class="card">
+    <h3 style="margin-top:0;">Continuous-score classification</h3>
+    <p class="hint" style="margin-top:-0.4rem;margin-bottom:0.9rem;">
+      For a per-gene numeric score (e.g. a coding-quality or confidence score). Shows a KDE distribution of
+      query vs. background, plus Mann-Whitney U and Kolmogorov&ndash;Smirnov tests. Modeled on PSAURON.
+    </p>
+    <div class="checkbox-row">
+      <input type="checkbox" id="cs_enabled" name="continuous_score_enabled" {% if state.analytics_modules.continuous_score.enabled %}checked{% endif %}>
+      <label for="cs_enabled">Include continuous-score module</label>
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Display label</label>
+        <input type="text" name="continuous_score_label" value="{{ state.analytics_modules.continuous_score.label }}">
+      </div>
+      <div class="field-row">
+        <label>File pattern {{ macros.example_file_link('analytics_score') }}</label>
+        <input type="text" name="continuous_score_file_pattern" id="cs_file_pattern" value="{{ state.analytics_modules.continuous_score.file_pattern }}"
+               onblur="checkFileField(this, 'analytics_score', {step: 'analytics', genotype: '{{ state.genotypes[state.reference_genotype_index].id if state.genotypes else '' }}', scoreColumn: document.getElementById('cs_score_column').value, columnMapFieldId: 'cs_column_map'})">
+        <input type="hidden" name="continuous_score_column_map" id="cs_column_map" value='{{ (state.analytics_modules.continuous_score.column_map or {})|tojson }}'>
+      </div>
+      <div class="field-row">
+        <label>Score column name</label>
+        <input type="text" name="continuous_score_score_column" id="cs_score_column" value="{{ state.analytics_modules.continuous_score.score_column }}"
+               onblur="checkFileField(document.getElementById('cs_file_pattern'), 'analytics_score', {step: 'analytics', genotype: '{{ state.genotypes[state.reference_genotype_index].id if state.genotypes else '' }}', scoreColumn: this.value, columnMapFieldId: 'cs_column_map'})">
+      </div>
+      <div class="field-row">
+        <label>Applies to genotypes</label>
+        {{ macros.genotype_pills('continuous_score_genotypes', 'cs', state.genotypes|map(attribute='id')|reject('equalto','')|list, state.analytics_modules.continuous_score.genotypes) }}
+        <div class="hint">Which genotypes this score is available for — e.g. only ones you've actually run the score on. All pills active = every configured genotype.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Categorical-strata classification</h3>
+    <p class="hint" style="margin-top:-0.4rem;margin-bottom:0.9rem;">
+      For an ordered/categorical per-gene label (e.g. an evolutionary age stratum). Shows a per-stratum bar
+      chart of query vs. background counts, per-stratum Fisher's Exact Test + BH correction, and a global
+      Chi-squared test. Modeled on Phylostratr.
+    </p>
+    <div class="checkbox-row">
+      <input type="checkbox" id="cat_enabled" name="categorical_strata_enabled" {% if state.analytics_modules.categorical_strata.enabled %}checked{% endif %}>
+      <label for="cat_enabled">Include categorical-strata module</label>
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Display label</label>
+        <input type="text" name="categorical_strata_label" value="{{ state.analytics_modules.categorical_strata.label }}">
+      </div>
+      <div class="field-row">
+        <label>File pattern {{ macros.example_file_link('analytics_strata') }}</label>
+        <input type="text" name="categorical_strata_file_pattern" value="{{ state.analytics_modules.categorical_strata.file_pattern }}"
+               onblur="checkFileField(this, 'analytics_strata', {step: 'analytics', genotype: '{{ state.genotypes[state.reference_genotype_index].id if state.genotypes else '' }}', columnMapFieldId: 'cat_column_map'})">
+        <input type="hidden" name="categorical_strata_column_map" id="cat_column_map" value='{{ (state.analytics_modules.categorical_strata.column_map or {})|tojson }}'>
+      </div>
+      <div class="field-row">
+        <label>Applies to genotypes</label>
+        {{ macros.genotype_pills('categorical_strata_genotypes', 'cat', state.genotypes|map(attribute='id')|reject('equalto','')|list, state.analytics_modules.categorical_strata.genotypes) }}
+        <div class="hint">Which genotypes this classification is available for. All pills active = every configured genotype.</div>
+      </div>
+    </div>
+    <p class="hint">This file needs GENE_MODEL, LABEL (the stratum, e.g. an integer age rank), and NAME columns — same shape as an ontology source file.</p>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='rnaseq') }}"
+       onclick="return gotoStep(event, 'rnaseq')">&larr; Back</a>
+    <div class="right-group"><button class="btn btn-primary" type="submit">Next: Statistics &rarr;</button></div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends "wizard_base.html" %}
+{% block title %}FETABuilder — Data Sources Page{% endblock %}
+{% block content %}
+{% set ds = state.data_sources_page %}
+<h1 class="step-title">Data Sources page</h1>
+<p class="step-sub">
+  This is the page that tells visitors where your annotations came from. It has been filled in
+  from everything you've configured so far &mdash; edit the wording, add assembly versions and
+  links, and attach a citation to any source. Nothing here mentions your files or folders: the
+  people reading this page can't see your server's disk.
+</p>
+
+<form method="post" id="wizard-step-form">
+
+  <div class="card">
+    <div class="card-title">Page introduction</div>
+    <div class="field-row">
+      <label for="ds_intro">Opening paragraph <span class="hint">(shown under the page heading)</span></label>
+      <textarea id="ds_intro" name="ds_intro" rows="3">{{ ds.intro }}</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Genome assemblies table</div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="ds_show_assembly" name="ds_show_assembly" {% if ds.show_assembly_table %}checked{% endif %}>
+      <label for="ds_show_assembly">Show the genotype / ID prefix table on the page</label>
+    </div>
+    <div class="field-grid" style="margin-top:0.75rem;">
+      <div class="field-row">
+        <label for="ds_assembly_title">Table heading</label>
+        <input type="text" id="ds_assembly_title" name="ds_assembly_title" value="{{ ds.assembly_title }}">
+      </div>
+    </div>
+    <div class="field-row">
+      <label for="ds_assembly_intro">Text above the table</label>
+      <textarea id="ds_assembly_intro" name="ds_assembly_intro" rows="2">{{ ds.assembly_intro }}</textarea>
+    </div>
+
+    <table class="mini-table" style="margin-top:0.75rem;">
+      <thead>
+        <tr>
+          <th>Genotype</th><th>ID prefix</th><th>Assembly version</th>
+          <th>Reference link <span class="hint">(optional)</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in ds.genome_rows %}
+        <tr>
+          <td>
+            <strong>{{ row.genotype }}</strong>
+            <input type="hidden" name="ds_geno.{{ loop.index0 }}.genotype" value="{{ row.genotype }}">
+          </td>
+          <td>
+            <code>{{ row.id_prefix }}</code>
+            <input type="hidden" name="ds_geno.{{ loop.index0 }}.id_prefix" value="{{ row.id_prefix }}">
+          </td>
+          <td>
+            <input type="text" name="ds_geno.{{ loop.index0 }}.assembly" value="{{ row.assembly }}"
+                   placeholder="e.g. v5.0">
+          </td>
+          <td class="link-cell">
+            <input type="text" name="ds_geno.{{ loop.index0 }}.link_label" value="{{ row.link_label }}"
+                   placeholder="Link text, e.g. Assembly page">
+            <input type="url" name="ds_geno.{{ loop.index0 }}.link_url" value="{{ row.link_url }}"
+                   placeholder="https://...">
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="hint">No genotypes configured yet &mdash; add them on the Genotypes step.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:0.5rem;">
+      Genotype and ID prefix come from the Genotypes step. The link is optional &mdash; point it
+      anywhere useful, e.g. the assembly's page on a genome database.
+    </p>
+  </div>
+
+  <div class="card" id="ds-sections-card" data-next-index="{{ ds.sections|length }}">
+    <div class="card-title">Sections &amp; data source cards</div>
+    <p class="hint">
+      One section per group of annotations, one card per source. A card is what a visitor reads:
+      what the source is, what it covers, and how to cite it.
+    </p>
+
+    <div id="ds-sections-list">
+      {% for sec in ds.sections %}
+      {% set si = loop.index0 %}
+      <div class="repeat-block ds-section-block" data-next-card="{{ sec.cards|length }}">
+        <div class="repeat-block-head">
+          <input type="text" class="block-title-input" name="ds_sec.{{ si }}.title"
+                 value="{{ sec.title }}" placeholder="Section heading, e.g. GO Terms">
+          <button type="button" class="btn btn-tiny btn-danger" onclick="removeDsSection(this)">Remove section</button>
+        </div>
+        <div class="field-row">
+          <label>Section intro <span class="hint">(optional)</span></label>
+          <textarea name="ds_sec.{{ si }}.intro" rows="2">{{ sec.intro }}</textarea>
+        </div>
+
+        <div class="ds-cards-list">
+          {% for card in sec.cards %}
+          {% set ci = loop.index0 %}
+          <div class="repeat-block ds-card-block" data-next-note="{{ card.citations|length }}">
+            <div class="repeat-block-head">
+              <input type="text" class="block-title-input" name="ds_card.{{ si }}.{{ ci }}.name"
+                     value="{{ card.name }}" placeholder="Source name, e.g. InterProScan">
+              <button type="button" class="btn btn-tiny btn-danger" onclick="removeDsCard(this)">Remove card</button>
+            </div>
+            <div class="field-row">
+              <label>Description</label>
+              <textarea name="ds_card.{{ si }}.{{ ci }}.description" rows="3">{{ card.description }}</textarea>
+            </div>
+            <div class="field-grid">
+              <div class="field-row">
+                <label>Applies to <span class="hint">(optional)</span></label>
+                <input type="text" name="ds_card.{{ si }}.{{ ci }}.applies_to" value="{{ card.applies_to }}"
+                       placeholder="e.g. All genotypes">
+              </div>
+              <div class="field-row">
+                <label>Version / date <span class="hint">(optional)</span></label>
+                <input type="text" name="ds_card.{{ si }}.{{ ci }}.version" value="{{ card.version }}"
+                       placeholder="e.g. release 5.65, June 2024">
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field-row">
+                <label>Link text <span class="hint">(optional)</span></label>
+                <input type="text" name="ds_card.{{ si }}.{{ ci }}.link_label" value="{{ card.link_label }}"
+                       placeholder="e.g. InterPro website">
+              </div>
+              <div class="field-row">
+                <label>Link URL</label>
+                <input type="url" name="ds_card.{{ si }}.{{ ci }}.link_url" value="{{ card.link_url }}"
+                       placeholder="https://...">
+              </div>
+            </div>
+
+            <div class="notes-list">
+              {% for note in card.citations %}
+              <div class="note-row">
+                <input type="text" name="ds_note.{{ si }}.{{ ci }}.{{ loop.index0 }}.text"
+                       value="{{ note.text }}" placeholder="Citation, e.g. Author et al. (2024) Journal 12:34-56">
+                <input type="text" name="ds_note.{{ si }}.{{ ci }}.{{ loop.index0 }}.doi"
+                       value="{{ note.doi }}" placeholder="DOI (optional)">
+                <button type="button" class="btn btn-tiny btn-danger" onclick="removeDsNote(this)">&times;</button>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="button" class="btn btn-tiny btn-secondary" onclick="addDsNote(this)">+ Add note</button>
+          </div>
+          {% endfor %}
+        </div>
+
+        <button type="button" class="btn btn-small btn-secondary" onclick="addDsCard(this)">+ Add data source card</button>
+      </div>
+      {% endfor %}
+    </div>
+
+    <button type="button" class="btn btn-small btn-secondary" onclick="addDsSection()">+ Add section</button>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='stats') }}"
+       onclick="return gotoStep(event, 'stats')">&larr; Back</a>
+    <div class="right-group">
+      <button class="btn btn-secondary" type="submit" name="action" value="reset_defaults"
+              onclick="return confirm('Discard your edits to this page and rebuild it from your config?')">
+        Reset to defaults
+      </button>
+      <button class="btn btn-primary" type="submit" name="action" value="next">Next: FAQ Page &rarr;</button>
+    </div>
+  </div>
+</form>
+
+{# Row templates cloned by wizard.js. __S__/__C__/__N__ are replaced with
+   fresh indices so a new row's field names slot into the same
+   section.card.note addressing the server parses. #}
+<template id="tpl-ds-section">
+  <div class="repeat-block ds-section-block" data-next-card="0">
+    <div class="repeat-block-head">
+      <input type="text" class="block-title-input" name="ds_sec.__S__.title" placeholder="Section heading">
+      <button type="button" class="btn btn-tiny btn-danger" onclick="removeDsSection(this)">Remove section</button>
+    </div>
+    <div class="field-row">
+      <label>Section intro <span class="hint">(optional)</span></label>
+      <textarea name="ds_sec.__S__.intro" rows="2"></textarea>
+    </div>
+    <div class="ds-cards-list"></div>
+    <button type="button" class="btn btn-small btn-secondary" onclick="addDsCard(this)">+ Add data source card</button>
+  </div>
+</template>
+
+<template id="tpl-ds-card">
+  <div class="repeat-block ds-card-block" data-next-note="0">
+    <div class="repeat-block-head">
+      <input type="text" class="block-title-input" name="ds_card.__S__.__C__.name" placeholder="Source name">
+      <button type="button" class="btn btn-tiny btn-danger" onclick="removeDsCard(this)">Remove card</button>
+    </div>
+    <div class="field-row">
+      <label>Description</label>
+      <textarea name="ds_card.__S__.__C__.description" rows="3"></textarea>
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Applies to <span class="hint">(optional)</span></label>
+        <input type="text" name="ds_card.__S__.__C__.applies_to" placeholder="e.g. All genotypes">
+      </div>
+      <div class="field-row">
+        <label>Version / date <span class="hint">(optional)</span></label>
+        <input type="text" name="ds_card.__S__.__C__.version">
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label>Link text <span class="hint">(optional)</span></label>
+        <input type="text" name="ds_card.__S__.__C__.link_label">
+      </div>
+      <div class="field-row">
+        <label>Link URL</label>
+        <input type="url" name="ds_card.__S__.__C__.link_url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="notes-list"></div>
+    <button type="button" class="btn btn-tiny btn-secondary" onclick="addDsNote(this)">+ Add note</button>
+  </div>
+</template>
+
+<template id="tpl-ds-note">
+  <div class="note-row">
+    <input type="text" name="ds_note.__S__.__C__.__N__.text" placeholder="Citation, e.g. Author et al. (2024) Journal 12:34-56">
+    <input type="text" name="ds_note.__S__.__C__.__N__.doi" placeholder="DOI (optional)">
+    <button type="button" class="btn btn-tiny btn-danger" onclick="removeDsNote(this)">&times;</button>
+  </div>
+</template>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "wizard_base.html" %}
+{% block title %}FETABuilder — FAQ Page{% endblock %}
+{% block content %}
+{% set faq = state.faq_page %}
+<h1 class="step-title">FAQ page</h1>
+<p class="step-sub">
+  Each question becomes a dropdown on the generated app's FAQ page &mdash; click the question, the
+  answer opens. The questions below were written from your config; edit them, add your own, and
+  group them into as many sections as you like. Answers may use simple HTML
+  (<code>&lt;p&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>,
+  <code>&lt;code&gt;</code>, <code>&lt;a href&gt;</code>, <code>&lt;ul&gt;/&lt;li&gt;</code>).
+</p>
+
+<form method="post" id="wizard-step-form">
+
+  <div class="card">
+    <div class="card-title">Page introduction</div>
+    <div class="field-row">
+      <label for="faq_intro">Opening paragraph <span class="hint">(optional)</span></label>
+      <textarea id="faq_intro" name="faq_intro" rows="2">{{ faq.intro }}</textarea>
+    </div>
+  </div>
+
+  <div class="card" id="faq-sections-card" data-next-index="{{ faq.sections|length }}">
+    <div class="card-title">Sections &amp; questions</div>
+
+    <div id="faq-sections-list">
+      {% for sec in faq.sections %}
+      {% set si = loop.index0 %}
+      <div class="repeat-block faq-section-block" data-next-item="{{ sec["items"]|length }}">
+        <div class="repeat-block-head">
+          <input type="text" class="block-title-input" name="faq_sec.{{ si }}.title"
+                 value="{{ sec.title }}" placeholder="Section heading, e.g. Statistics">
+          <button type="button" class="btn btn-tiny btn-danger" onclick="removeFaqSection(this)">Remove section</button>
+        </div>
+
+        <div class="faq-items-list">
+          {% for item in sec["items"] %}
+          {% set ii = loop.index0 %}
+          <div class="repeat-block faq-item-block">
+            <div class="repeat-block-head">
+              <input type="text" class="block-title-input" name="faq_item.{{ si }}.{{ ii }}.question"
+                     value="{{ item.question }}" placeholder="Question">
+              <button type="button" class="btn btn-tiny btn-danger" onclick="removeFaqItem(this)">Remove</button>
+            </div>
+            <div class="field-row">
+              <label>Answer</label>
+              <textarea name="faq_item.{{ si }}.{{ ii }}.answer" rows="4">{{ item.answer }}</textarea>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="faq_open_{{ si }}_{{ ii }}" name="faq_open.{{ si }}.{{ ii }}"
+                     {% if item.open_by_default %}checked{% endif %}>
+              <label for="faq_open_{{ si }}_{{ ii }}">Open this dropdown when the page loads</label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <button type="button" class="btn btn-small btn-secondary" onclick="addFaqItem(this)">+ Add question</button>
+      </div>
+      {% endfor %}
+    </div>
+
+    <button type="button" class="btn btn-small btn-secondary" onclick="addFaqSection()">+ Add section</button>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='data_sources') }}"
+       onclick="return gotoStep(event, 'data_sources')">&larr; Back</a>
+    <div class="right-group">
+      <button class="btn btn-secondary" type="submit" name="action" value="reset_defaults"
+              onclick="return confirm('Discard your edits to this page and rebuild it from your config?')">
+        Reset to defaults
+      </button>
+      <button class="btn btn-primary" type="submit" name="action" value="next">Next: Look &amp; Feel &rarr;</button>
+    </div>
+  </div>
+</form>
+
+{# Row templates cloned by wizard.js; __S__/__I__ become fresh indices. #}
+<template id="tpl-faq-section">
+  <div class="repeat-block faq-section-block" data-next-item="0">
+    <div class="repeat-block-head">
+      <input type="text" class="block-title-input" name="faq_sec.__S__.title" placeholder="Section heading">
+      <button type="button" class="btn btn-tiny btn-danger" onclick="removeFaqSection(this)">Remove section</button>
+    </div>
+    <div class="faq-items-list"></div>
+    <button type="button" class="btn btn-small btn-secondary" onclick="addFaqItem(this)">+ Add question</button>
+  </div>
+</template>
+
+<template id="tpl-faq-item">
+  <div class="repeat-block faq-item-block">
+    <div class="repeat-block-head">
+      <input type="text" class="block-title-input" name="faq_item.__S__.__I__.question" placeholder="Question">
+      <button type="button" class="btn btn-tiny btn-danger" onclick="removeFaqItem(this)">Remove</button>
+    </div>
+    <div class="field-row">
+      <label>Answer</label>
+      <textarea name="faq_item.__S__.__I__.answer" rows="4"></textarea>
+    </div>
+    <div class="checkbox-row">
+      {# Wrapping label rather than id/for: the id would have to carry the
+         same index placeholders, which don't survive substitution cleanly. #}
+      <label><input type="checkbox" name="faq_open.__S__.__I__"> Open this dropdown when the page loads</label>
+    </div>
+  </div>
+</template>
+{% endblock %}

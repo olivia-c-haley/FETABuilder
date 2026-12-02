@@ -1,0 +1,141 @@
+{% extends "wizard_base.html" %}
+{% block title %}FETABuilder — Review &amp; Generate{% endblock %}
+{% block content %}
+<h1 class="step-title">Review &amp; generate</h1>
+<p class="step-sub">Check everything below, then generate your app. You can go back and change any step first — nothing is written to disk until you click Generate.</p>
+
+{% if validation_errors %}
+<div class="alert alert-error">
+  <strong>This config isn't valid yet:</strong>
+  <ul>{% for e in validation_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-top:0;">Organism</h3>
+  <table class="review-table">
+    <tr><th>Display name</th><td>{{ config_summary.organism.display_name }}</td></tr>
+    <tr><th>App title</th><td>{{ config_summary.organism.app_title }}</td></tr>
+    <tr><th>Output directory</th><td><code>{{ state.output_dir }}</code></td></tr>
+    <tr><th>Source data folder</th><td>{{ state.source_data_dir and ("<code>" + state.source_data_dir + "</code>")|safe or "none — empty scaffold will be created" }}</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Genotypes ({{ config_summary.genotypes|length }})</h3>
+  <table class="review-table">
+    <tr><th>ID</th><th>Prefix</th><th>Reference</th></tr>
+    {% for g in config_summary.genotypes %}
+    <tr><td>{{ g.id }}</td><td>{{ g.id_prefix }}</td><td>{{ "&#10003;" if g.is_reference else "" }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Ontology sources ({{ config_summary.ontology_sources|length }})</h3>
+  <table class="review-table">
+    <tr><th>Key</th><th>Label</th><th>File pattern</th><th>Category</th></tr>
+    {% for s in config_summary.ontology_sources %}
+    <tr><td>{{ s.key }}</td><td>{{ s.label }}</td><td><code>{{ s.file_pattern }}</code></td><td>{{ s.resolved_category }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if source_files %}
+<div class="card">
+  <h3 style="margin-top:0;">Source files</h3>
+  {% if not source_files.root and not source_files.checked %}
+  <p class="hint" style="margin:0;">No source data folder was set, so no data files are copied and an empty <code>data/</code> scaffold is created.</p>
+  {% elif source_files.blocking == 0 %}
+  <p style="margin:0;">&#10003; All {{ source_files.checked }} source files were resolved{% if source_files.root %} under <code>{{ source_files.root }}</code>{% endif %} and found.</p>
+  {% if source_files.header_warnings %}
+  <p class="hint">{{ source_files.header_warnings }} file{{ "s" if source_files.header_warnings != 1 }} did not have all the expected column names. That is only a warning: FETABuilder assumes the column order is right.</p>
+  {% endif %}
+  {% else %}
+  <div class="alert alert-error" style="margin:0 0 0.75rem 0;">
+    <strong>{{ source_files.blocking }} of {{ source_files.checked }} source files can't be used.</strong>
+    {% if source_files.root %}Paths are resolved against your source data folder, <code>{{ source_files.root }}</code>.{% endif %}
+    Each full path below is exactly where the build looked.
+  </div>
+  <table class="review-table">
+    {% for g in source_files.groups %}
+    <tr>
+      <th>{{ g.owner }}</th>
+      <td>{{ g.bad }} of {{ g.total }} {{ g.reason }}
+        {% for ex in g.examples %}<div><code>{{ ex }}</code></div>{% endfor %}
+        {% if g.more %}<div class="hint">&hellip; and {{ g.more }} more</div>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+<div class="card">
+  <h3 style="margin-top:0;">Other settings</h3>
+  <table class="review-table">
+    <tr><th>RNA-Seq tab</th><td>{{ "Enabled" if config_summary.rnaseq.enabled else "Disabled" }}</td></tr>
+    <tr><th>Analytics modules</th><td>
+      {% set mods = [] %}
+      {% if config_summary.analytics_modules.continuous_score %}{{ mods.append(config_summary.analytics_modules.continuous_score.label) or "" }}{% endif %}
+      {% if config_summary.analytics_modules.categorical_strata %}{{ mods.append(config_summary.analytics_modules.categorical_strata.label) or "" }}{% endif %}
+      {{ mods|join(", ") if mods else "None" }}
+    </td></tr>
+    <tr><th>Default correction</th><td>{{ config_summary.stats.default_correction }} (cutoff {{ config_summary.stats.default_pvalue_cutoff }})</td></tr>
+    <tr><th>REST API</th><td>{% if config_summary.api.enabled %}<code>/api/v1</code> endpoints + API docs page{% else %}not included{% endif %}{% if config_summary.api.rate_limit_enabled %} &middot; per-IP rate limiting on{% endif %}</td></tr>
+    <tr><th>Data Sources page</th><td>
+      {{ page_counts.ds_sections }} section{{ "s" if page_counts.ds_sections != 1 }},
+      {{ page_counts.ds_cards }} data source card{{ "s" if page_counts.ds_cards != 1 }}
+    </td></tr>
+    <tr><th>FAQ page</th><td>
+      {{ page_counts.faq_sections }} section{{ "s" if page_counts.faq_sections != 1 }},
+      {{ page_counts.faq_items }} question{{ "s" if page_counts.faq_items != 1 }}
+    </td></tr>
+    <tr><th>Look &amp; Feel</th><td>
+      {% for name in ["primary", "accent", "secondary", "background", "surface"] %}
+      <span class="derived-swatch" style="width:16px;height:16px;display:inline-block;vertical-align:middle;
+            background: {{ state.theme.colors[name] }};" title="{{ name }}: {{ state.theme.colors[name] }}"></span>
+      {% endfor %}
+      <span style="margin-left:0.5rem;">{{ state.theme.font_body.split(",")[0].replace("'", "") }}
+        / {{ state.theme.font_display.split(",")[0].replace("'", "") }}
+        / {{ state.theme.font_mono.split(",")[0].replace("'", "") }}</span>
+    </td></tr>
+  </table>
+</div>
+
+<form method="post" id="wizard-step-form">
+  {% if source_files and source_files.blocking %}
+  <div class="checkbox-row">
+    <input type="checkbox" id="allow_missing" name="allow_missing_files" {% if state.allow_missing_files %}checked{% endif %}>
+    <label for="allow_missing">Generate anyway; I will add the missing files by hand</label>
+  </div>
+  <p class="hint">The app is still written, but those files will not be in its <code>data/</code> folder and it will not run real queries until you add them.</p>
+  {% endif %}
+  {% if updating_in_place %}
+  <div class="alert alert-ok">
+    <code>{{ state.output_dir }}</code> already holds an app built by FETABuilder, so generating
+    <strong>updates it in place</strong>: <code>flask_render.py</code>, <code>templates/</code>,
+    <code>static/css</code>, <code>static/js</code>, <code>requirements.txt</code> and
+    <code>config.yaml</code> are rewritten from this config. Your <code>data/</code> folder and
+    <code>static/images/</code> are left as they are{% if state.source_data_dir %}, except for
+    files copied in from your source data folder{% endif %}.
+  </div>
+  {% else %}
+  <div class="checkbox-row">
+    <input type="checkbox" id="force" name="force_overwrite" {% if state.force_overwrite %}checked{% endif %}>
+    <label for="force">Overwrite output directory if it already exists</label>
+  </div>
+  <p class="hint">
+    Only needed if the output folder exists but wasn't built by FETABuilder — everything in it is
+    deleted first. Re-generating one of your own FETA apps never needs this.
+  </p>
+  {% endif %}
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='look_feel') }}"
+       onclick="return gotoStep(event, 'look_feel')">&larr; Back</a>
+    <div class="right-group">
+      <button class="btn btn-primary" type="submit" {% if validation_errors %}disabled{% endif %}>Generate app</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,90 @@
+
+
+------------------------------------- IN QUEUEUE -------------------------------------------
+
+
+
+A couple of changes: 
+1. The statuses for checking the files should always be in the builder's log. When I click "Verify files" it all prints underneath. 
+
+------------------------------------- FINISHED -------------------------------------------
+
+
+Friday November 6, 2026
+
+Synced generator_templates with the current FETA app (GitHub/FETA). Generated
+apps now have:
+
+1. Fold Enrichment Score and the Fisher odds ratio on every term — in the
+   results table (default sort: FES descending), on the bar-chart and dot-plot
+   x-axes, in both tooltips, in the TSV export, and explained in General Notes.
+   Non-finite ratios serialize as the strings "Infinity"/"N/A" so the payload
+   stays valid JSON. Terms whose observed proportion exactly equals the
+   expected proportion are dropped before multiple-testing correction.
+2. Custom background upload. Step 1 of the Enrichment page now asks for the
+   background first: upload your own gene list (.txt/.csv/.tsv), or use a
+   whole genome assembly. An upload is genotype-detected, validated against
+   that genotype's gene models, and reused by Load Genes, the enrichment run,
+   and the Other Analytics modules. Ontology options grey out when the
+   established background's genotype has no coverage for them.
+3. RNA-Seq automatic background detection. Clicking Up/Down/All now stages the
+   subset and reports what fraction of the background it is (warning above
+   10%) instead of navigating immediately; a separate "Send to Enrichment"
+   button commits. The gene universe behind the volcano plot travels with the
+   selection and is staged as the background on the destination page — so a
+   metric-filtered experiment is tested against the genes it actually assayed.
+   "Send to Other Analytics" added alongside it.
+4. A read-only /api/v1 REST surface (submit enrichment, upload background,
+   fetch results, per-module analytics endpoints) with RFC 9457 errors, open
+   CORS, and a generated /api documentation page. Toggleable, with its rate
+   limits, job TTLs and upload ceiling, on the Statistics wizard step.
+5. Security fixes carried over from FETA: escapeHtml() on everything
+   user-supplied that reaches innerHTML, a bounded job pool instead of an
+   unbounded thread per request, a 32 MB request ceiling, TTL sweeps for
+   abandoned jobs, and a development server that binds loopback-only with the
+   debugger off unless FLASK_HOST/FLASK_DEBUG say otherwise. (The generator
+   previously emitted host="0.0.0.0", debug=True.)
+
+See FETABUILDER_SYNC_NOTES.md for the file-by-file breakdown and the three
+FETA behaviours deliberately left unported, and
+examples/toyplant/smoke_test_report.md for the verification run.
+
+
+
+Can you add another page called Look & Feel so people can edit the look and feel, dynamically? According to their prferences? I'm thinking things that can be easily changed in the css/html like colors, fonts, backgrounds etc. I want people on this page to be able to set it at the top an dthen have a small viewing window at the bottom where they can demo what each page will look like. When they make styling changes, they should be able to click "Update" and the mini-windows change. What do you think? 
+
+1. The gene model file should be formulaic, can you make it so that the user can specify a formula? Like data/gene_lists/{ID prefix}.txt
+Then the Gene model file should be automatically filled out for each card.
+2. What is the difference between  Gene model file and Background gene list file? They should be the same file, I believe. 
+
+
+Under Ontology/annotation sources tab:  
+1. The first card (un-numbered) should be the user being asked which Enrichment Type they wish to include (GO Terms,Pathway,Protein Domains, etc.). Specifying these categories should NOT be optional. These categories are important because they can only choose one enrichment ontology (e.g., PANNZER GO) to perform per enrichment type. The category and the category display label should be the same thing. 
+
+2. Include a refresh button so the user can update with new categories. 
+
+3. THEN, the user should be asked for the data. The user should be asked the Category, which they should be able to choose using a dropdown. The user MUST select one.
+
+4. For File pattern*, you should also allow {id} to be a key. After the pattern is specified, an example of the file name should appear underneath. 
+
+5. Provide a short explaination for Key * on what it means/how it is used (just to provide the user context). 
+
+6. What does "Check this file against real data" mean? If it is verifying the files, make it a button that says "Verify files" with a progress wheel having the text "Verifying the file pattern and contents."
+
+
+
+Monday August 31, 2026 @ 1:05 PM 
+
+
+2. When I click "Add another enrichment type", the page jumps to the top. 
+3. When I add an enrichment type after already inputtign a Key and associated details, it overwrites. 
+
+
+
+Tuesday August 8, 2026
+
+For the RNA sequence analysis: 
+1. The user should be asked to name of the Curated RNA Seq button (that's actually on the page).
+2. I would like the user to be able to use the RNA sequencing data analyses, even if they don't have curated RNA seq data yet. Can you allow this analysis. And if the user doesn't specify a Curated studies mapping file and Curated data folder, then the Curated RNA Seq data button in teh actual app should be grayed out.
+3. The user should be asked for tags (up to 4) that can be used to sort the RNA seq data in the file. This populates the drop downs for filtering. 
+4. There should be a button saying "Load Studies" which checks that each of the studies in the curated gene folder is loadable and has the specified column names. There should be an editable card that loads for each study that states its filename, app name,  example value in each column, and tags (that can be added in check box style). 

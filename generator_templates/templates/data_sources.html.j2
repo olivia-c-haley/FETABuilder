@@ -1,0 +1,135 @@
+{% extends "base.html.j2" %}
+{% set active_page = "data-sources" %}
+{% block title %}{{ organism.app_title }} — Data Sources{% endblock %}
+
+{# Content comes from the Data Sources step of FETABuilder: the intro, the
+   assembly table and every section/card below are the user's own words.
+   Nothing on this page refers to a filename or a data path — visitors have
+   no access to the server's disk. #}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Data<br><em>Sources</em></h1>
+    <p class="hero-sub">Where the annotations behind {{ organism.app_title }} come from.</p>
+  </div>
+</div>
+
+<div class="page-body prose-page" style="display:block;max-width:1000px;margin:0 auto;padding:2rem 1.5rem;">
+
+  {% if data_sources_page.intro %}
+  <p class="ds-intro">{{ data_sources_page.intro }}</p>
+  {% endif %}
+
+  {% if data_sources_page.show_assembly_table and data_sources_page.genome_rows %}
+  <h2 class="ds-section-title">{{ data_sources_page.assembly_title }}</h2>
+  {% if data_sources_page.assembly_intro %}<p>{{ data_sources_page.assembly_intro }}</p>{% endif %}
+  {% set show_assembly_col = data_sources_page.genome_rows | selectattr("assembly") | list | length > 0 %}
+  {% set show_link_col = data_sources_page.genome_rows | selectattr("link_url") | list | length > 0 %}
+  <div class="genome-table-wrap">
+    <table class="genome-table">
+      <thead>
+        <tr>
+          <th>Genotype</th>
+          <th>ID prefix</th>
+          {% if show_assembly_col %}<th>Assembly</th>{% endif %}
+          {% if show_link_col %}<th>Reference</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data_sources_page.genome_rows %}
+        <tr>
+          <td>{{ row.genotype }}</td>
+          <td><code>{{ row.id_prefix }}</code></td>
+          {% if show_assembly_col %}<td>{{ row.assembly or "—" }}</td>{% endif %}
+          {% if show_link_col %}
+          <td>
+            {% if row.link_url %}
+            <a href="{{ row.link_url }}" target="_blank" rel="noopener">{{ row.link_label or row.link_url }}</a>
+            {% else %}—{% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% for section in data_sources_page.sections %}
+  <h2 class="ds-section-title">{{ section.title }}</h2>
+  {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
+  <div class="ds-grid">
+    {% for card in section.cards %}
+    <div class="ds-card">
+      <div class="ds-card-name">{{ card.name }}</div>
+      {% if card.applies_to %}<span class="ds-card-tag">{{ card.applies_to }}</span>{% endif %}
+      {% if card.description %}<div class="ds-card-desc">{{ card.description }}</div>{% endif %}
+      {% if card.version %}<div class="ds-card-meta">{{ card.version }}</div>{% endif %}
+      {% if card.link_url %}
+      <div class="ds-card-cite">
+        <a href="{{ card.link_url }}" target="_blank" rel="noopener">{{ card.link_label or card.link_url }} &rarr;</a>
+      </div>
+      {% endif %}
+      {% for cite in card.citations %}
+      <div class="ds-card-cite">
+        {{ cite.text }}
+        {% if cite.url %}<a href="{{ cite.url }}" target="_blank" rel="noopener">DOI</a>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+</div>
+
+<style>
+  .ds-intro {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #3a3a30;
+    margin-bottom: 1.75rem;
+  }
+  .ds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .ds-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    box-shadow: 0 1px 4px var(--shadow);
+    transition: box-shadow 0.15s;
+  }
+  .ds-card:hover { box-shadow: 0 3px 10px var(--shadow); }
+  .ds-card-name { font-weight: 700; font-size: 0.95rem; color: var(--green-dark); }
+  .ds-card-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    background: var(--green-pale);
+    color: var(--green-dark);
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    width: fit-content;
+  }
+  .ds-card-desc { font-size: 0.82rem; color: #555; line-height: 1.6; flex: 1; }
+  .ds-card-meta {
+    font-size: 0.75rem;
+    color: #888;
+    font-family: var(--font-mono);
+    margin-top: 0.25rem;
+  }
+  .ds-card-cite { font-size: 0.75rem; color: var(--sky-dark); margin-top: 0.2rem; line-height: 1.5; }
+  .ds-card-cite a { color: var(--sky-dark); text-decoration: none; }
+  .ds-card-cite a:hover { text-decoration: underline; }
+</style>
+{% endblock %}

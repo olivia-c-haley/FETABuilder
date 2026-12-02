@@ -1,0 +1,294 @@
+{% extends "wizard_base.html" %}
+{% block title %}FETABuilder — Look &amp; Feel{% endblock %}
+{% block content %}
+<h1 class="step-title">Look &amp; Feel</h1>
+<p class="step-sub">
+  Colours and type for the generated app. Everything here is shared by every page, so a change made
+  once shows up on the landing page, the enrichment tool, Data Sources and the FAQ together. The
+  previews at the bottom are live: hit <strong>Update preview</strong> to see your changes without
+  leaving the page. Defaults reproduce the reference FETA look exactly, so you can skip this step.
+</p>
+
+<form method="post" id="wizard-step-form">
+
+  <div class="card">
+    <div class="card-title">Start from a palette</div>
+    <p class="hint">
+      Applies a set of colours you can then adjust. Your fonts and any advanced overrides are left alone.
+    </p>
+    <div class="preset-row">
+      {% for key, preset in presets.items() %}
+      <button class="preset-chip{% if state.theme.preset == key %} active{% endif %}"
+              type="submit" name="action" value="preset_{{ key }}" title="Apply the {{ preset.label }} palette">
+        <span class="preset-swatches">
+          {% for c in ["primary", "accent", "secondary", "surface", "highlight"] %}
+          <span class="preset-swatch" style="background: {{ preset.colors[c] }};"></span>
+          {% endfor %}
+        </span>
+        <span class="preset-name">{{ preset.label }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Colours</div>
+    <p class="hint">
+      Pick these nine; the app derives the rest from them — hover shades, pale panel fills, badge
+      backgrounds, the hero gradient and the drop shadow all follow the colours you set here.
+    </p>
+    <div class="color-grid">
+      {% set color_fields = [
+        ("primary",    "Primary", "Nav bar, buttons, headings, active states."),
+        ("accent",     "Accent", "Hero eyebrow text, highlights, chart accents."),
+        ("secondary",  "Secondary", "Links, the active nav item, informational chips."),
+        ("highlight",  "Highlight", "Third accent — used sparingly on cards and tags."),
+        ("background", "Page background", "The paper colour behind every page."),
+        ("surface",    "Panel surface", "Cards, sidebars and table headers."),
+        ("text",       "Body text", "Default text colour."),
+        ("border",     "Borders", "Card outlines, table rules, input edges."),
+        ("warning",    "Warning", "Error and warning messages."),
+      ] %}
+      {% for name, label, help in color_fields %}
+      <div class="color-field">
+        <label for="color_{{ name }}">{{ label }}</label>
+        <div class="color-input-row">
+          <input type="color" id="color_{{ name }}_picker" value="{{ state.theme.colors[name] }}"
+                 data-target="color_{{ name }}" class="color-picker">
+          <input type="text" id="color_{{ name }}" name="color_{{ name }}"
+                 value="{{ state.theme.colors[name] }}" class="color-hex" spellcheck="false">
+        </div>
+        <div class="hint">{{ help }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="derived-row">
+      <span class="derived-label">Derived</span>
+      {% for name in ["--green-dark", "--green-light", "--green-pale", "--gold-dark", "--sky-pale", "--peach-pale"] %}
+      <span class="derived-swatch" data-var="{{ name }}" title="{{ name }}"
+            style="background: {{ variables[name] }};"></span>
+      {% endfor %}
+    </div>
+
+    <div id="contrast-warnings" class="contrast-warnings{% if not warnings_contrast %} hidden{% endif %}">
+      {% for w in warnings_contrast %}<div class="contrast-warning">{{ w }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Typography</div>
+    <p class="hint">
+      Fonts load from Google Fonts at page load, exactly as the reference instance does. Pick a system
+      stack instead if the machine serving the app has no internet access.
+    </p>
+    <div class="field-grid">
+      {% set font_fields = [
+        ("font_body", "Body font", sans_fonts, "Paragraphs, tables, form controls, nav."),
+        ("font_display", "Display font", display_fonts, "Large section headings and pull quotes."),
+        ("font_mono", "Monospace font", mono_fonts, "Gene IDs, term accessions, p-values."),
+      ] %}
+      {% for field, label, choices, help in font_fields %}
+      {% set current = state.theme[field] %}
+      {% set known = choices | selectattr("stack", "equalto", current) | list %}
+      <div class="field-row">
+        <label for="{{ field }}">{{ label }}</label>
+        <select name="{{ field }}" id="{{ field }}" class="font-select" data-field="{{ field }}">
+          {% for font in choices %}
+          <option value="{{ font.stack }}" {% if font.stack == current %}selected{% endif %}>{{ font.label }}</option>
+          {% endfor %}
+          <option value="__custom__" {% if not known %}selected{% endif %}>Custom font stack&hellip;</option>
+        </select>
+        <input type="text" name="{{ field }}_custom" id="{{ field }}_custom"
+               class="font-custom{% if known %} hidden{% endif %}"
+               placeholder="e.g. 'Charter', Georgia, serif"
+               value="{% if not known %}{{ current }}{% endif %}" spellcheck="false">
+        <div class="hint">{{ help }} <span class="font-sample" data-for="{{ field }}"
+             style="font-family: {{ current }};">The quick brown fox — GRMZM2G001234</span></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hero banner</div>
+    <div class="radio-row">
+      {% set hero_choices = [
+        ("gradient", "Gradient (default) — dark to light across the primary colour"),
+        ("solid_primary", "Solid primary colour"),
+        ("flat", "Solid dark shade of the primary colour"),
+      ] %}
+      {% for value, label in hero_choices %}
+      <label class="radio-option">
+        <input type="radio" name="hero_style" value="{{ value }}"
+               {% if state.theme.hero_style == value %}checked{% endif %}> {{ label }}
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <details class="card advanced-card"{% if state.theme.advanced_overrides %} open{% endif %}>
+    <summary class="card-title">Advanced: override individual CSS variables</summary>
+    <p class="hint">
+      Only if you want a specific value the derivation didn't give you. Name any custom property the
+      generated stylesheet uses (<code>--green-pale</code>, <code>--shadow</code>, <code>--hero-bg</code>&hellip;)
+      and it wins over everything above. Leave this closed if you're not sure.
+    </p>
+    <div id="override-rows">
+      {% for name, value in state.theme.advanced_overrides.items() %}
+      <div class="note-row override-row">
+        <input type="text" name="override.{{ loop.index0 }}.name" value="{{ name }}"
+               placeholder="--green-pale" spellcheck="false">
+        <input type="text" name="override.{{ loop.index0 }}.value" value="{{ value }}"
+               placeholder="#d6ecd5" spellcheck="false">
+        <button type="button" class="btn-tiny btn-danger" onclick="removeOverrideRow(this)">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn-small" onclick="addOverrideRow()">+ Add override</button>
+  </details>
+
+  <div class="card preview-card">
+    <div class="card-title">Preview</div>
+    <div class="preview-toolbar">
+      <div class="preview-tabs">
+        <button type="button" class="preview-tab active" data-page="landing">Landing</button>
+        <button type="button" class="preview-tab" data-page="enrichment">Enrichment</button>
+        <button type="button" class="preview-tab" data-page="faq">FAQ</button>
+      </div>
+      <div class="preview-actions">
+        <span id="preview-status" class="preview-status"></span>
+        <button type="button" class="btn btn-primary btn-small" id="update-preview-btn">Update preview</button>
+      </div>
+    </div>
+    <div class="preview-stage">
+      {% for page in ["landing", "enrichment", "faq"] %}
+      <iframe class="preview-frame{% if page != 'landing' %} hidden{% endif %}" data-page="{{ page }}"
+              src="{{ url_for('look_feel_preview', page=page) }}" title="{{ page }} preview"></iframe>
+      {% endfor %}
+    </div>
+    <p class="hint">
+      Sample content, real stylesheet — the previews load the same CSS the generated app ships, so
+      what you see here is what the app looks like. Charts keep their own colour scale.
+    </p>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('wizard_step', step='faq') }}"
+       onclick="return gotoStep(event, 'faq')">&larr; Back</a>
+    <div class="right-group">
+      <button class="btn btn-secondary" type="submit" name="action" value="reset_defaults"
+              onclick="return confirm('Reset all colours and fonts to the FETA defaults?')">Reset to defaults</button>
+      <button class="btn btn-primary" type="submit" name="action" value="next">Next: Review &amp; Generate &rarr;</button>
+    </div>
+  </div>
+</form>
+
+<script>
+/* ── Look & Feel step ──────────────────────────────────────────────────
+   The Update button posts the form to /wizard/look-feel/theme, which
+   returns the recomputed :root block. Dropping that into each iframe's
+   <style id="theme-vars"> restyles the previews in place — no reload, no
+   scroll jump, and the same server-side colour maths that generation
+   will use. The POST doubles as the save, so switching tabs keeps edits. */
+
+function eachPreviewFrame(fn) {
+  document.querySelectorAll(".preview-frame").forEach(function (frame) {
+    var doc = frame.contentDocument;
+    if (doc && doc.getElementById("theme-vars")) fn(doc, frame);
+  });
+}
+
+function updatePreview() {
+  var form = document.getElementById("wizard-step-form");
+  var status = document.getElementById("preview-status");
+  status.textContent = "Updating\u2026";
+  fetch("{{ url_for('look_feel_theme') }}", { method: "POST", body: new FormData(form) })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      eachPreviewFrame(function (doc) {
+        doc.getElementById("theme-vars").textContent = data.css;
+        var link = doc.getElementById("theme-fonts");
+        if (link && link.getAttribute("href") !== data.fonts_href) {
+          link.setAttribute("href", data.fonts_href);
+        }
+      });
+      document.querySelectorAll(".derived-swatch").forEach(function (sw) {
+        var v = data.variables[sw.dataset.var];
+        if (v) sw.style.background = v;
+      });
+      var box = document.getElementById("contrast-warnings");
+      box.innerHTML = "";
+      data.warnings.forEach(function (w) {
+        var d = document.createElement("div");
+        d.className = "contrast-warning";
+        d.textContent = w;
+        box.appendChild(d);
+      });
+      box.classList.toggle("hidden", data.warnings.length === 0);
+      status.textContent = "Updated";
+      setTimeout(function () { status.textContent = ""; }, 1800);
+    })
+    .catch(function () { status.textContent = "Could not update the preview."; });
+}
+
+document.getElementById("update-preview-btn").addEventListener("click", updatePreview);
+
+/* Colour picker and hex box are two views of one value. */
+document.querySelectorAll(".color-picker").forEach(function (picker) {
+  var hex = document.getElementById(picker.dataset.target);
+  picker.addEventListener("input", function () { hex.value = picker.value; });
+  hex.addEventListener("change", function () {
+    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex.value.trim())) picker.value = hex.value.trim();
+  });
+});
+
+/* "Custom font stack…" reveals its free-text box; the sample line tracks
+   whatever is currently selected. */
+document.querySelectorAll(".font-select").forEach(function (sel) {
+  var custom = document.getElementById(sel.dataset.field + "_custom");
+  var sample = document.querySelector('.font-sample[data-for="' + sel.dataset.field + '"]');
+  function sync() {
+    var isCustom = sel.value === "__custom__";
+    custom.classList.toggle("hidden", !isCustom);
+    if (sample) sample.style.fontFamily = isCustom ? custom.value : sel.value;
+  }
+  sel.addEventListener("change", sync);
+  custom.addEventListener("input", sync);
+  sync();
+});
+
+document.querySelectorAll(".preview-tab").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    document.querySelectorAll(".preview-tab").forEach(function (t) { t.classList.remove("active"); });
+    tab.classList.add("active");
+    document.querySelectorAll(".preview-frame").forEach(function (f) {
+      f.classList.toggle("hidden", f.dataset.page !== tab.dataset.page);
+    });
+  });
+});
+
+function addOverrideRow() {
+  var rows = document.getElementById("override-rows");
+  var i = rows.children.length;
+  var div = document.createElement("div");
+  div.className = "note-row override-row";
+  div.innerHTML =
+    '<input type="text" name="override.' + i + '.name" placeholder="--green-pale" spellcheck="false">' +
+    '<input type="text" name="override.' + i + '.value" placeholder="#d6ecd5" spellcheck="false">' +
+    '<button type="button" class="btn-tiny btn-danger" onclick="removeOverrideRow(this)">&times;</button>';
+  rows.appendChild(div);
+}
+
+function removeOverrideRow(btn) {
+  var rows = document.getElementById("override-rows");
+  btn.closest(".override-row").remove();
+  /* Renumber so the server sees a contiguous run of indices. */
+  Array.prototype.forEach.call(rows.children, function (row, i) {
+    row.querySelectorAll("input").forEach(function (input) {
+      input.name = input.name.replace(/^override\.\d+\./, "override." + i + ".");
+    });
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FusariumFETA — Data Sources</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  
+  <script src="/static/js/security-utils.js"></script>
+  <script src="/static/js/figure-export.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="/static/css/feta_style.css">
+  
+  <link rel="stylesheet" href="/static/css/feta_theme.css">
+  
+</head>
+<body>
+
+<nav>
+  <div class="nav-logos">
+    <a class="nav-brand" href="/">
+      
+      <img class="nav-brand-logo" src="/static/images/fusarium_logo.png" alt="FusariumFETA">
+      
+    </a>
+  </div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/enrichment">Enrichment</a>
+    
+    
+    <a href="/rnaseq">RNA-Seq Analysis</a>
+    
+    <a href="/data-sources">Data Sources</a>
+    
+    <a href="/api">API</a>
+    
+    <a href="/faq">FAQ</a>
+  </div>
+</nav>
+
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Data<br><em>Sources</em></h1>
+    <p class="hero-sub">Where the annotations behind FusariumFETA come from.</p>
+  </div>
+</div>
+
+<div class="page-body prose-page" style="display:block;max-width:1000px;margin:0 auto;padding:2rem 1.5rem;">
+
+  
+  <p class="ds-intro">Every annotation below was generated against a specific genome assembly version and is a static snapshot — it is not refreshed automatically. If the underlying tool or database has been updated since, a live query against that resource may give different results.</p>
+  
+
+  
+  <h2 class="ds-section-title">Genome Assemblies</h2>
+  <p>FusariumFETA covers 31 genotypes of Fusarium. Gene model ID prefixes are used to detect automatically which genotype a submitted gene list belongs to.</p>
+  
+  
+  <div class="genome-table-wrap">
+    <table class="genome-table">
+      <thead>
+        <tr>
+          <th>Genotype</th>
+          <th>ID prefix</th>
+          
+          
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>Fusarium_acutatum_NRRL13308</td>
+          <td><code>FACUT000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_avenaceum_NRRL54939</td>
+          <td><code>FAVEN000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_avenaceum_WV21P1A</td>
+          <td><code>FAVEN005v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_coffeatum_FIESC_28</td>
+          <td><code>FCOFF000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_culmorum_Class2_1B</td>
+          <td><code>FCULM004v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_duplospermum_NRRL62584</td>
+          <td><code>FDUPL000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_flagelliforme_FIESC12</td>
+          <td><code>FFLAG000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_fujikuroi_IMI58289</td>
+          <td><code>FFUJI000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_graminearum_PH_1</td>
+          <td><code>FGRAM000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_mangiferae_MRC7560</td>
+          <td><code>FMANG001v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_musae_F31</td>
+          <td><code>FMUSA000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_odoratissimum_Indo_1</td>
+          <td><code>FODOR000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_oxysporum_4287</td>
+          <td><code>FOXYS000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_oxysporum_Fo47</td>
+          <td><code>FOXYS002v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_poae_DAOMC252244</td>
+          <td><code>FPOAE002v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_poae_NRRL26941</td>
+          <td><code>FPOAE001v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_proliferatum_ET1</td>
+          <td><code>FPROL024v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_pseudograminearum_Class2_1C</td>
+          <td><code>FPGRA003v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_pseudograminearum_NRRL62612</td>
+          <td><code>FPGRA000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_redolens_MPI_CAGE_AT_0023</td>
+          <td><code>FREDO001v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_sporotrichioides_NRRL3299</td>
+          <td><code>FSPOR000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_sporotrichioides_S17_16</td>
+          <td><code>FSPOR001v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_subglutinans_FV62720</td>
+          <td><code>FSUBG008v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_subglutinans_NRRL66333</td>
+          <td><code>FSUBG000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_tjaetaba_NRRL66243</td>
+          <td><code>FTJAE000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_vanettenii_77_13_4</td>
+          <td><code>FVANE000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_vanettenii_Fs6.1</td>
+          <td><code>FVANE001v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_venenatum_A3_5</td>
+          <td><code>FVENE001v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_venenatum_MPI_CAGE_CH_0201</td>
+          <td><code>FVENE003v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_verticillioides_7600</td>
+          <td><code>FVERT000v1</code></td>
+          
+          
+        </tr>
+        
+        <tr>
+          <td>Fusarium_verticillioides_ITEM10027</td>
+          <td><code>FVERT006v1</code></td>
+          
+          
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+  
+
+  
+  <h2 class="ds-section-title">GO Terms</h2>
+  
+  <div class="ds-grid">
+    
+    <div class="ds-card">
+      <div class="ds-card-name">Funannotate GO Terms</div>
+      <span class="ds-card-tag">All genotypes</span>
+      <div class="ds-card-desc">Gene Ontology terms describing molecular function, biological process and cellular component.</div>
+      
+      
+      
+    </div>
+    
+  </div>
+  
+  <h2 class="ds-section-title">Subcellular Localization</h2>
+  
+  <div class="ds-grid">
+    
+    <div class="ds-card">
+      <div class="ds-card-name">Funannotate Localization</div>
+      <span class="ds-card-tag">All genotypes</span>
+      <div class="ds-card-desc">Predicted subcellular localization of each protein product.</div>
+      
+      
+      
+    </div>
+    
+  </div>
+  
+  <h2 class="ds-section-title">Protein Domains</h2>
+  
+  <div class="ds-grid">
+    
+    <div class="ds-card">
+      <div class="ds-card-name">Funannotate InterPro Domains</div>
+      <span class="ds-card-tag">All genotypes</span>
+      <div class="ds-card-desc">Protein family, domain and functional-site assignments from InterProScan, which searches a member database consortium (Pfam, PANTHER, PROSITE and others) in one pass.</div>
+      
+      
+      
+    </div>
+    
+    <div class="ds-card">
+      <div class="ds-card-name">Funannotate Pfam Domains</div>
+      <span class="ds-card-tag">All genotypes</span>
+      <div class="ds-card-desc">Protein families and domains from Pfam, defined by curated hidden Markov models built from multiple sequence alignments.</div>
+      
+      
+      
+    </div>
+    
+  </div>
+  
+  <h2 class="ds-section-title">Enzyme Commission</h2>
+  
+  <div class="ds-grid">
+    
+    <div class="ds-card">
+      <div class="ds-card-name">Funannotate EC Numbers</div>
+      <span class="ds-card-tag">All genotypes</span>
+      <div class="ds-card-desc">Enzyme Commission numbers assigning genes to enzymatic reaction classes.</div>
+      
+      
+      
+    </div>
+    
+  </div>
+  
+  <h2 class="ds-section-title">RNA-Seq Datasets</h2>
+  
+  <div class="ds-grid">
+    
+    <div class="ds-card">
+      <div class="ds-card-name">Your own results</div>
+      
+      <div class="ds-card-desc">Upload a differential-expression table from edgeR, DESeq2 or a similar tool, map its columns, and draw a volcano plot. Nothing is stored server-side — the file is read for the duration of your session only.</div>
+      
+      
+      
+    </div>
+    
+  </div>
+  
+
+</div>
+
+<style>
+  .ds-intro {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #3a3a30;
+    margin-bottom: 1.75rem;
+  }
+  .ds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .ds-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    box-shadow: 0 1px 4px var(--shadow);
+    transition: box-shadow 0.15s;
+  }
+  .ds-card:hover { box-shadow: 0 3px 10px var(--shadow); }
+  .ds-card-name { font-weight: 700; font-size: 0.95rem; color: var(--green-dark); }
+  .ds-card-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    background: var(--green-pale);
+    color: var(--green-dark);
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    width: fit-content;
+  }
+  .ds-card-desc { font-size: 0.82rem; color: #555; line-height: 1.6; flex: 1; }
+  .ds-card-meta {
+    font-size: 0.75rem;
+    color: #888;
+    font-family: var(--font-mono);
+    margin-top: 0.25rem;
+  }
+  .ds-card-cite { font-size: 0.75rem; color: var(--sky-dark); margin-top: 0.2rem; line-height: 1.5; }
+  .ds-card-cite a { color: var(--sky-dark); text-decoration: none; }
+  .ds-card-cite a:hover { text-decoration: underline; }
+</style>
+
+
+<footer>
+  <div class="footer-left">FusariumFETA &middot; Fusarium</div>
+  <div class="footer-right">Generated with <a href="https://github.com/olivia-c-haley/FETABuilder">FETABuilder</a></div>
+</footer>
+
+
+
+
+</body>
+</html>

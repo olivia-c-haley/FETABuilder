@@ -1,0 +1,514 @@
+{% extends "base.html.j2" %}
+{% set active_page = "enrichment" %}
+{% block title %}{{ organism.app_title }} — Enrichment{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">{{ organism.display_name|upper }}</div>
+    <h1>Functional Enrichment<br><em>Term Analysis</em></h1>
+    <p class="hero-sub">Discover overrepresented biological functions in {{ organism.display_name }} using {{ ontology_sources_summary }}.</p>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <aside class="sidebar">
+    <form id="enrichment-form">
+
+      <!-- Step 1 — background source: a custom uploaded gene universe, or a
+           whole-genome assembly. A background restricted to the genes that
+           were actually assayed (e.g. expressed in the tissue under study) is
+           a more accurate statistical background than every gene in the
+           assembly, so upload is offered first. -->
+      <div class="step-block">
+        <div class="step-label">
+          <div class="step-num">1</div>
+          <span class="step-title">Choose your background</span>
+        </div>
+
+        <div class="mode-selector">
+          <button type="button" class="mode-btn active" id="mode-upload" onclick="setBackgroundMode('upload')">
+            <span class="mode-icon">📂</span>Upload a Custom Background
+          </button>
+          <button type="button" class="mode-btn" id="mode-genome" onclick="setBackgroundMode('genome')">
+            <span class="mode-icon">🧬</span>Use Whole Genome Assembly
+          </button>
+        </div>
+
+        <!-- Custom-background sub-panel -->
+        <div id="background-upload-subpanel">
+          <div class="drop-zone" id="background-drop-zone" onclick="document.getElementById('background-file-input').click()">
+            <div class="drop-zone-icon">📂</div>
+            <div class="drop-zone-text" id="background-drop-zone-text">Click or drag &amp; drop a gene list in .txt, .csv, or .tsv format (one gene model per row)</div>
+          </div>
+          <input type="file" id="background-file-input" accept=".txt,.csv,.tsv" style="display:none;">
+          <a href="{{ url_for('static', filename='example_background.txt') }}" class="example-download-link" download>&#8595; Download an example background file</a>
+          <div id="background-upload-result" class="info-msg"></div>
+        </div>
+
+        <!-- Whole-genome sub-panel -->
+        <div id="background-genome-subpanel" style="display:none;">
+          {% if genotypes|length > 1 %}
+          <select id="genome-select" name="genome" style="width:100%;margin-top:0.35rem;">
+            <option value="" disabled selected hidden>Select a genotype…</option>
+            {% for g in genotypes %}
+            <option value="{{ g.id }}">{{ g.id }}{% if g.id == reference_genotype_id %} (reference){% endif %}</option>
+            {% endfor %}
+          </select>
+          <p class="step-hint">Leave unselected to detect the genotype automatically from your gene model IDs.</p>
+          {% else %}
+          <p class="step-hint">Using the whole <strong>{{ genotypes[0].id }}</strong> gene model set as the background.</p>
+          {% endif %}
+          <div id="background-genome-result" class="info-msg"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Gene list -->
+      <div class="step-block">
+        <div class="step-label">
+          <div class="step-num">2</div>
+          <span class="step-title">Paste your gene list</span>
+        </div>
+        <textarea id="genes" name="genes" placeholder="{{ example_gene_placeholder }}"></textarea>
+        <button type="button" class="load-genes-btn" id="load-genes-btn">Load Genes</button>
+        <div id="load-genes-result" class="load-genes-result" style="display:none;"></div>
+        <div class="gene-meta">
+          <a href="#" class="example-link" id="example-link">&#8599; Load example list</a>
+          <span class="gene-count" id="gene-count">0 genes</span>
+        </div>
+        {% if genotypes|length > 1 %}
+        <div class="genotype-status" id="genotype-status" style="display:none;">
+          <span class="genotype-status-icon" id="genotype-status-icon"></span>
+          <span class="genotype-status-text" id="genotype-status-text"></span>
+        </div>
+        {% endif %}
+      </div>
+
+      <hr class="divider">
+
+      <!-- Ontology / enrichment type selection -->
+      <div class="step-block">
+        <div class="step-label">
+          <div class="step-num">3</div>
+          <span class="step-title">Select enrichment types</span>
+        </div>
+
+        {% for row in ontology_rows %}
+        <div class="ontology-row">
+          <label><input type="checkbox" name="analysis" value="{{ row.category }}"> {{ row.category_label }}</label>
+          <select name="{{ row.form_field }}" disabled>
+            <option value="" disabled selected hidden>Select ontology…</option>
+            {% for opt in row.options %}
+            <option value="{{ opt.key }}">{{ opt.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+
+      <hr class="divider">
+
+      <!-- Correction & cutoff -->
+      <div class="step-block">
+        <div class="step-label">
+          <div class="step-num">4</div>
+          <span class="step-title">Correction &amp; cutoff</span>
+        </div>
+        <div class="pvalue-row">
+          {% if stats.allow_bonferroni %}
+          <label class="radio-chip"><input type="radio" name="evaluation" value="Bonferroni"{% if stats.default_correction == "bonferroni" %} checked{% endif %}> Bonferroni</label>
+          {% endif %}
+          {% if stats.allow_benjamini_hochberg %}
+          <label class="radio-chip"><input type="radio" name="evaluation" value="Benjamini-Hochberg"{% if stats.default_correction == "benjamini-hochberg" %} checked{% endif %}> Benjamini&ndash;Hochberg</label>
+          {% endif %}
+        </div>
+        <div class="pvalue-select-row">
+          <label for="pvalue">p-value cutoff:</label>
+          <select id="pvalue" name="pvalue">
+            {% for cutoff in [0.1, 0.05, 0.01, 0.001, 0.0001] %}
+            <option value="{{ cutoff }}"{% if cutoff == stats.default_pvalue_cutoff %} selected{% endif %}>{{ cutoff }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <button class="run-btn" type="submit" id="run-btn">Run Enrichment Analysis</button>
+      <p class="warning-msg" id="warning-msg">&#9888; Please select an ontology for each checked enrichment type.</p>
+
+    </form>
+  </aside>
+
+  <main class="results-panel" id="results-panel">
+    <div class="results-placeholder" id="placeholder">
+      <p>Submit your gene list to discover enriched functional terms across {{ organism.display_name }} annotations.</p>
+    </div>
+  </main>
+
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/feta_charts.js') }}"></script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const exampleGenes = {{ example_genes|tojson }};
+const ONTOLOGY_LABELS = {{ ontology_labels|tojson }};
+const SINGLE_GENOTYPE = {{ (genotypes|length == 1)|tojson }};
+const SINGLE_GENOTYPE_ID = {{ (genotypes[0].id if genotypes|length == 1 else "")|tojson }};
+
+// ontology key -> genotype ids it has annotation coverage for. An empty list
+// means "every genotype", mirroring ONTOLOGY_SOURCES[key]["genotypes"] in
+// flask_render.py; used to grey out ontologies that can't be run against
+// whichever background Step 1 established.
+const ONTOLOGY_GENOTYPES = {
+{% for s in ontology_sources %}  {{ s.key|tojson }}: {{ s.genotypes|tojson }}{{ "," if not loop.last else "" }}
+{% endfor %}};
+
+/* ════════════════════════════════════════════════════════════
+   Step 1 — background source
+   'upload' stages a user gene list through /upload_background and carries a
+   background_id into every later request; 'genome' falls back to the whole
+   gene model set for a genotype (picked explicitly, or auto-detected from
+   the pasted gene IDs at submit time).
+   ════════════════════════════════════════════════════════════ */
+let activeBackgroundMode = "upload";  // 'upload' | 'genome'
+let backgroundId         = null;      // set once a custom background verifies
+let backgroundGenotype   = null;      // genotype driving ontology gating (either source)
+
+function setBackgroundMode(mode) {
+  activeBackgroundMode = mode;
+  document.getElementById("mode-upload").classList.toggle("active", mode === "upload");
+  document.getElementById("mode-genome").classList.toggle("active", mode === "genome");
+  document.getElementById("background-upload-subpanel").style.display = mode === "upload" ? "block" : "none";
+  document.getElementById("background-genome-subpanel").style.display = mode === "genome" ? "block" : "none";
+  // Switching modes invalidates whichever background was previously established.
+  backgroundId = null;
+  backgroundGenotype = SINGLE_GENOTYPE && mode === "genome" ? SINGLE_GENOTYPE_ID : null;
+  applyGenomeOntologyGating(backgroundGenotype);
+}
+
+/** Grey out any ontology <option> with no annotation coverage for `genotype`.
+ *  Passing null clears the gating (nothing known yet — the server still
+ *  validates the final selection). */
+function applyGenomeOntologyGating(genotype) {
+  document.querySelectorAll(".ontology-row").forEach(row => {
+    const cb  = row.querySelector('input[type="checkbox"]');
+    const sel = row.querySelector("select");
+    let anySupported = false;
+    Array.from(sel.options).forEach(opt => {
+      if (!opt.value) return;  // skip the "Select ontology…" placeholder
+      const scope     = ONTOLOGY_GENOTYPES[opt.value] || [];
+      const supported = !genotype || scope.length === 0 || scope.includes(genotype);
+      opt.disabled = !supported;
+      if (supported) anySupported = true;
+    });
+    cb.disabled = !anySupported;
+    if (!anySupported) {
+      cb.checked = false;
+      sel.disabled = true;
+      sel.value = "";
+    } else if (sel.value && sel.options[sel.selectedIndex].disabled) {
+      // The previously-chosen ontology lost coverage under the new background.
+      sel.value = "";
+    }
+  });
+}
+
+// ── Custom-background upload sub-panel ──
+const backgroundDropZone     = document.getElementById("background-drop-zone");
+const backgroundFileInput    = document.getElementById("background-file-input");
+const backgroundUploadResult = document.getElementById("background-upload-result");
+
+function showBackgroundUploadResult(cls, text) {
+  // Always set the inline display explicitly — a stale inline style from an
+  // earlier call takes precedence over the CSS class toggle otherwise,
+  // leaving the box invisible even though its content did update.
+  backgroundUploadResult.className = `info-msg show ${cls}`;
+  backgroundUploadResult.style.display = "block";
+  backgroundUploadResult.textContent = text;
+}
+
+/* Stage a background file and verify it immediately. Resolves with the
+   /upload_background response, or {error} on failure, so callers — including
+   the RNA-Seq prefill path below — can tell whether it succeeded. */
+async function stageBackgroundFile(file) {
+  backgroundDropZone.classList.add("loaded");
+  document.getElementById("background-drop-zone-text").textContent = `✓ ${file.name}`;
+  backgroundId = null;
+  backgroundGenotype = null;
+  showBackgroundUploadResult("", "Verifying gene models…");
+  try {
+    return await verifyBackgroundFile(file);
+  } catch (e) {
+    backgroundId = null; backgroundGenotype = null;
+    showBackgroundUploadResult("err", `✗ Network error: ${e.message}`);
+    applyGenomeOntologyGating(null);
+    return { error: e.message };
+  }
+}
+
+async function verifyBackgroundFile(file) {
+  const fd = new FormData();
+  fd.append("file", file);
+  const resp = await fetch("/upload_background", { method: "POST", body: fd });
+  const data = await resp.json();
+  if (data.error) {
+    backgroundId = null; backgroundGenotype = null;
+    showBackgroundUploadResult("err", `✗ ${data.error}`);
+    applyGenomeOntologyGating(null);
+  } else {
+    backgroundId       = data.background_id;
+    backgroundGenotype = data.genotype;
+    if (data.loaded_genes >= data.total_genes) {
+      showBackgroundUploadResult("ok", `✓ Loaded ${data.loaded_genes.toLocaleString()} gene models from ${data.genotype}.`);
+    } else {
+      showBackgroundUploadResult("warn", `⚠ Loaded ${data.loaded_genes.toLocaleString()}/${data.total_genes.toLocaleString()} gene models from ${data.genotype}. Unrecognised IDs were dropped.`);
+    }
+    applyGenomeOntologyGating(backgroundGenotype);
+  }
+  return data;
+}
+
+backgroundFileInput.addEventListener("change", e => {
+  if (e.target.files[0]) stageBackgroundFile(e.target.files[0]);
+});
+backgroundDropZone.addEventListener("dragover", e => { e.preventDefault(); backgroundDropZone.classList.add("drag-over"); });
+backgroundDropZone.addEventListener("dragleave", () => backgroundDropZone.classList.remove("drag-over"));
+backgroundDropZone.addEventListener("drop", e => {
+  e.preventDefault();
+  backgroundDropZone.classList.remove("drag-over");
+  if (e.dataTransfer.files[0]) stageBackgroundFile(e.dataTransfer.files[0]);
+});
+
+{% if genotypes|length > 1 %}
+// ── Whole-genome sub-panel ──
+document.getElementById("genome-select").addEventListener("change", function () {
+  const result = document.getElementById("background-genome-result");
+  backgroundId = null;
+  if (this.value) {
+    backgroundGenotype = this.value;
+    result.className = "info-msg show ok";
+    result.style.display = "block";
+    result.textContent = `✓ Using the ${backgroundGenotype} whole-genome background`;
+  } else {
+    backgroundGenotype = null;
+    result.style.display = "none";
+  }
+  applyGenomeOntologyGating(backgroundGenotype);
+});
+{% endif %}
+
+document.getElementById("example-link").addEventListener("click", e => {
+  e.preventDefault();
+  genesArea.value = exampleGenes.join("\n");
+  updateGeneCount();
+  if (typeof resetGenotypeStatus === "function") resetGenotypeStatus();
+});
+
+{% if genotypes|length > 1 %}
+function setGenotypeStatus(state, icon, text) {
+  const el  = document.getElementById("genotype-status");
+  const ico = document.getElementById("genotype-status-icon");
+  const txt = document.getElementById("genotype-status-text");
+  el.style.display = "flex";
+  el.className = `genotype-status ${state}`;
+  ico.textContent = icon;
+  txt.textContent = text;
+}
+function resetGenotypeStatus() {
+  const el = document.getElementById("genotype-status");
+  el.style.display = "none";
+  el.className = "genotype-status";
+}
+{% endif %}
+
+document.getElementById("enrichment-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const genes = genesArea.value.trim().split("\n").filter(g => g.trim());
+  if (!genes.length) {
+    genesArea.classList.add("shake"); setTimeout(() => genesArea.classList.remove("shake"), 400); return;
+  }
+
+  const checked = Array.from(document.querySelectorAll('.ontology-row input[type="checkbox"]:checked'));
+  let missingOntology = false;
+  document.querySelectorAll('.ontology-row select').forEach(s => s.classList.remove("shake"));
+  checked.forEach(cb => {
+    const sel = cb.closest('.ontology-row').querySelector('select');
+    if (!sel.value) {
+      missingOntology = true; sel.disabled = false;
+      sel.classList.add("shake"); setTimeout(() => sel.classList.remove("shake"), 400);
+    }
+  });
+  const warn = document.getElementById("warning-msg");
+  if (missingOntology) { warn.classList.add("show"); return; }
+  warn.classList.remove("show");
+
+  const btn = document.getElementById("run-btn");
+  btn.disabled = true;
+
+  const formData = new FormData();
+  formData.append("genes", genes.join("\n"));
+  formData.append("pvalue", document.getElementById("pvalue").value);
+  formData.append("evaluation", document.querySelector('input[name="evaluation"]:checked').value);
+  checked.forEach(cb => {
+    const sel = cb.closest('.ontology-row').querySelector('select');
+    formData.append(sel.name, sel.value);
+  });
+
+  let genotype = SINGLE_GENOTYPE ? SINGLE_GENOTYPE_ID : null;
+  const panel = document.getElementById("results-panel");
+
+  // A verified custom background short-circuits genotype detection entirely:
+  // the background_id already carries both the gene universe and its genotype.
+  if (activeBackgroundMode === "upload") {
+    if (!backgroundId) {
+      panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Please upload and verify a background gene list in Step 1, or switch to "Use Whole Genome Assembly".</p>`;
+      btn.disabled = false;
+      return;
+    }
+    formData.append("background_id", backgroundId);
+    genotype = backgroundGenotype;
+    {% if genotypes|length > 1 %}
+    setGenotypeStatus("success", "✓", `${genotype} custom background`);
+    {% endif %}
+    panel.innerHTML = `<div class="loading-state"><div class="spinner"></div><p style="font-size: 0.875rem;color:var(--green)">Running enrichment analysis against your uploaded <strong>${genotype}</strong> background…</p></div>`;
+    return submitEnrichment(formData, panel, btn);
+  }
+
+  {% if genotypes|length > 1 %}
+  const genomeVal = document.getElementById("genome-select")?.value;
+  if (genomeVal) formData.append("genome_override", genomeVal);
+
+  setGenotypeStatus("checking",
+    '<span class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;"></span>',
+    "Checking for genotype…");
+
+  try {
+    const detectResp = await fetch("/detect_genotype", { method: "POST", body: formData });
+    const detectData = await detectResp.json();
+    genotype = genomeVal || detectData.genotype;
+    if (!genotype) {
+      setGenotypeStatus("error", "✗", "Error — verify the input gene models, or pick a genotype above.");
+      btn.disabled = false;
+      return;
+    }
+    setGenotypeStatus("success", "✓", `${genotype} background`);
+  } catch (err) {
+    setGenotypeStatus("error", "✗", "Error — verify the input gene models.");
+    btn.disabled = false;
+    return;
+  }
+  {% endif %}
+
+  panel.innerHTML = `<div class="loading-state"><div class="spinner"></div><p style="font-size: 0.875rem;color:var(--green)">Running enrichment analysis against <strong>${genotype}</strong> background…</p></div>`;
+
+  formData.append("background", genotype);
+  return submitEnrichment(formData, panel, btn);
+});
+
+/* Fire the job and poll it to completion. Shared by both background modes —
+   they differ only in which background field they put on `formData`. */
+function submitEnrichment(formData, panel, btn) {
+  try {
+    fetch("/start_query", { method: "POST", body: formData })
+      .then(res => res.json())
+      .then(data => {
+        const jobId = data.job_id;
+        let time_elapsed = 0;
+        const pollInterval = setInterval(() => {
+          fetch(`/check_query/${jobId}`)
+            .then(res => res.json())
+            .then(jobStatus => {
+              time_elapsed += 5;
+              panel.innerHTML = `<div style="text-align:center;padding:4rem 2rem;"><div class='spinner' style="margin:0 auto 1rem;"></div><p style="font-size:0.875rem;color:var(--green)">Running enrichment analysis…</p><p style="font-size:0.875rem;color:var(--green)">Time elapsed: <span style='color:#AA0000;'>${time_elapsed} seconds</span>.</p><p style="font-size:0.875rem;color:var(--green)">Large queries may take up to several minutes to complete.</p></div>`;
+              if (jobStatus.status === 'completed') {
+                clearInterval(pollInterval);
+                btn.disabled = false;
+                panel.innerHTML = "";
+                if (jobStatus.data && jobStatus.data.error) {
+                  panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">${escapeHtml(jobStatus.data.error)}</p>`;
+                  return;
+                }
+                lastResults = jobStatus.data;
+                renderResults(jobStatus.data, panel);
+              } else if (jobStatus.status === 'not_found') {
+                clearInterval(pollInterval);
+                btn.disabled = false;
+                panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Job not found — it may have expired. Please try again.</p>`;
+              }
+            })
+            .catch(err => {
+              clearInterval(pollInterval);
+              btn.disabled = false;
+              panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Polling error: ${escapeHtml(err.message)}</p>`;
+            });
+        }, {{ poll_interval_ms|default(5000) }});
+      })
+      .catch(err => {
+        btn.disabled = false;
+        panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Request error: ${escapeHtml(err.message)}</p>`;
+      });
+  } catch (err) {
+    btn.disabled = false;
+    panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">${escapeHtml(err.message)}</p>`;
+  }
+}
+
+// Establish the initial Step 1 state (and its ontology gating) on load.
+setBackgroundMode("upload");
+
+// ── Prefill from RNA-Seq page ──
+// The RNA-Seq page forwards three things: the selected gene subset, the
+// genotype it detected, and the full gene universe behind the volcano plot
+// (every gene that passed the optional metric filter). Prefer that universe
+// as the background — it is a more accurate statistical background than the
+// whole genome when genes were filtered by an expression metric — and fall
+// back to the whole-genome background for the detected genotype if it fails
+// to verify.
+(async function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("prefill") !== "1") return;
+
+  const genes      = sessionStorage.getItem("feta_prefill_genes");
+  const genotype   = sessionStorage.getItem("feta_prefill_genotype");
+  const background = sessionStorage.getItem("feta_prefill_background");
+  sessionStorage.removeItem("feta_prefill_genes");
+  sessionStorage.removeItem("feta_prefill_genotype");
+  sessionStorage.removeItem("feta_prefill_background");
+
+  let usedForwardedBackground = false;
+  if (background) {
+    setBackgroundMode("upload");
+    const bgFile = new File([background], "rnaseq_background.txt", { type: "text/plain" });
+    const data = await stageBackgroundFile(bgFile);
+    usedForwardedBackground = !data.error;
+  }
+
+  if (!usedForwardedBackground) {
+    setBackgroundMode("genome");
+    {% if genotypes|length > 1 %}
+    if (genotype) {
+      const genomeSelect = document.getElementById("genome-select");
+      genomeSelect.value = genotype;
+      genomeSelect.dispatchEvent(new Event("change"));
+    }
+    {% endif %}
+  }
+
+  if (genes) {
+    document.getElementById("genes").value = genes;
+    updateGeneCount();
+    // Validate the forwarded list against whichever background won above.
+    document.getElementById("load-genes-btn").click();
+  }
+})();
+</script>
+{% endblock %}

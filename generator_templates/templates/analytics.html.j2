@@ -1,0 +1,169 @@
+{% extends "base.html.j2" %}
+{% set active_page = "analytics" %}
+{% block title %}{{ organism.app_title }} — Other Analytics{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Other<br><em>Analytics</em></h1>
+    <p class="hero-sub">Explore other properties of your gene sets beyond functional enrichment.</p>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <aside class="sidebar">
+    <form id="analytics-form">
+
+      <div class="step-block">
+        <div class="step-label">
+          <div class="step-num">1</div>
+          <span class="step-title">Paste your gene list</span>
+        </div>
+        <textarea id="genes" name="genes" placeholder="{{ example_gene_placeholder }}"></textarea>
+        <button type="button" class="load-genes-btn" id="load-genes-btn">Load Genes</button>
+        <div id="load-genes-result" class="load-genes-result" style="display:none;"></div>
+        <!-- Set when a gene universe forwarded from the RNA-Seq page is used
+             as the comparison population instead of the whole genome. -->
+        <div id="analytics-background-note" class="info-msg"></div>
+        <div class="gene-meta">
+          <a href="#" class="example-link" id="example-link">&#8599; Load example list</a>
+          <span class="gene-count" id="gene-count">0 genes</span>
+        </div>
+        <div class="genotype-status" id="genotype-status" style="display:none;">
+          <span class="genotype-status-icon" id="genotype-status-icon"></span>
+          <span class="genotype-status-text" id="genotype-status-text"></span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="step-block">
+        <div class="step-label">
+          <div class="step-num">2</div>
+          <span class="step-title">Select analysis</span>
+        </div>
+
+        {% if analytics_modules.continuous_score %}
+        <div class="analysis-card" id="card-{{ analytics_modules.continuous_score.route_slug }}">
+          <label>
+            <input type="checkbox" id="cb-{{ analytics_modules.continuous_score.route_slug }}" name="analysis" value="{{ analytics_modules.continuous_score.route_slug }}"
+                   style="accent-color:var(--sky-dark);width:15px;height:15px;cursor:pointer;flex-shrink:0;margin-top:2px;">
+            <div>
+              <div class="analysis-card-title">{{ analytics_modules.continuous_score.label }}</div>
+              <div class="analysis-card-desc">KDE score distribution of your genes vs. the background population, plus Mann-Whitney U, KS, and Chi-squared statistical tests.</div>
+            </div>
+          </label>
+        </div>
+        {% endif %}
+
+        {% if analytics_modules.categorical_strata %}
+        <div class="analysis-card" id="card-{{ analytics_modules.categorical_strata.route_slug }}">
+          <label>
+            <input type="checkbox" id="cb-{{ analytics_modules.categorical_strata.route_slug }}" name="analysis" value="{{ analytics_modules.categorical_strata.route_slug }}"
+                   style="accent-color:var(--sky-dark);width:15px;height:15px;cursor:pointer;flex-shrink:0;margin-top:2px;">
+            <div>
+              <div class="analysis-card-title">{{ analytics_modules.categorical_strata.label }}</div>
+              <div class="analysis-card-desc">Distribution of genes across categorical strata compared to the background population, with per-stratum Fisher's Exact Test and a global Chi-squared test.</div>
+            </div>
+          </label>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <hr class="divider">
+
+      <button class="run-btn" type="submit" id="run-btn" style="background:var(--sky-dark);">Run Analytics</button>
+      <p class="warning-msg" id="warning-msg">&#9888; Please select at least one analysis.</p>
+
+    </form>
+  </aside>
+
+  <main class="results-panel" id="results-panel">
+    <div class="results-placeholder" id="placeholder">
+      <p>Select an analysis and submit your gene list to get started.</p>
+    </div>
+    <div class="tab-bar" id="tab-bar" style="display:none;">
+      {% if analytics_modules.continuous_score %}
+      <button class="tab-btn active" id="tab-{{ analytics_modules.continuous_score.route_slug }}" onclick="switchTab('{{ analytics_modules.continuous_score.route_slug }}')">{{ analytics_modules.continuous_score.label }}</button>
+      {% endif %}
+      {% if analytics_modules.categorical_strata %}
+      <button class="tab-btn" id="tab-{{ analytics_modules.categorical_strata.route_slug }}" onclick="switchTab('{{ analytics_modules.categorical_strata.route_slug }}')">{{ analytics_modules.categorical_strata.label }}</button>
+      {% endif %}
+    </div>
+    {% if analytics_modules.continuous_score %}
+    <div id="tab-content-{{ analytics_modules.continuous_score.route_slug }}" class="tab-content" style="display:none;"></div>
+    {% endif %}
+    {% if analytics_modules.categorical_strata %}
+    <div id="tab-content-{{ analytics_modules.categorical_strata.route_slug }}" class="tab-content" style="display:none;"></div>
+    {% endif %}
+  </main>
+
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/feta_analytics.js') }}"></script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Override the example-gene placeholder baked into feta_analytics.js with this config's genes.
+if (typeof exampleGenes !== "undefined") {
+  exampleGenes.length = 0;
+  Array.prototype.push.apply(exampleGenes, {{ example_genes|tojson }});
+}
+
+// Which genotypes each "Other Analytics" module is available for.
+// Empty array = available for every configured genotype (see
+// AnalyticsModule.genotypes in FETABuilder's schema.py).
+window.ANALYTICS_MODULE_SCOPE = {
+  psauron: {{ (analytics_modules.continuous_score.genotypes if analytics_modules.continuous_score else [])|tojson }},
+  phylostratr: {{ (analytics_modules.categorical_strata.genotypes if analytics_modules.categorical_strata else [])|tojson }}
+};
+
+{% if rnaseq.enabled %}
+// ── Prefill from RNA-Seq page ──
+// The RNA-Seq page forwards the selected gene subset plus the full gene
+// universe behind its volcano plot. Stage that universe as a custom
+// background (via /upload_background) so the comparison population here is
+// the set of genes actually assayed, not every gene in the assembly. If it
+// fails to verify, fall back silently to the whole-genome population.
+(async function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("prefill") !== "1") return;
+
+  const genes      = sessionStorage.getItem("feta_prefill_genes");
+  const background = sessionStorage.getItem("feta_prefill_background");
+  sessionStorage.removeItem("feta_prefill_genes");
+  sessionStorage.removeItem("feta_prefill_genotype");
+  sessionStorage.removeItem("feta_prefill_background");
+
+  const note = document.getElementById("analytics-background-note");
+  if (background) {
+    try {
+      const fd = new FormData();
+      fd.append("file", new File([background], "rnaseq_background.txt", { type: "text/plain" }));
+      const resp = await fetch("/upload_background", { method: "POST", body: fd });
+      const data = await resp.json();
+      if (!data.error) {
+        window.ANALYTICS_BACKGROUND_ID = data.background_id;
+        if (note) {
+          note.textContent = `✓ Using the ${data.loaded_genes.toLocaleString()} ${data.genotype} genes forwarded from RNA-Seq as the comparison population.`;
+          note.className = "info-msg show ok";
+          note.style.display = "block";
+        }
+      }
+    } catch (e) { /* silent — falls back to the whole-genome population */ }
+  }
+
+  if (genes) {
+    document.getElementById("genes").value = genes;
+    updateGeneCount();
+    document.getElementById("load-genes-btn").click();
+  }
+})();
+{% endif %}
+</script>
+{% endblock %}

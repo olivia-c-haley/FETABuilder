@@ -1,0 +1,42 @@
+{# Reusable "genotype scope" multi-select — one pill per currently
+   configured genotype, with an X to drop it and a Reset button to bring
+   every genotype back. Used on Ontology Sources and Other Analytics
+   modules, anywhere the wizard asks "which genotypes does this apply to".
+
+   `field_name` — the form field name the hidden input should submit under
+                  (kept identical to the plain-text-input version so the
+                  existing POST handlers need no changes).
+   `uid`        — a unique id suffix (e.g. row index) so multiple widgets
+                  on one page don't collide.
+   `all_ids`    — list of every genotype id currently configured.
+   `selected_csv` — the field's current value: comma-separated ids, or
+                  blank meaning "all genotypes" (per the schema's own
+                  convention: `OntologySource.genotypes = []` = applies to
+                  every genotype). #}
+{% macro genotype_pills(field_name, uid, all_ids, selected_csv) %}
+{% set selected_list = (selected_csv|trim).split(',')|map('trim')|reject('equalto','')|list %}
+{% set is_all = (selected_csv|trim) == '' %}
+<input type="hidden" name="{{ field_name }}" id="pills_hidden_{{ uid }}" value="{{ selected_csv }}">
+<div class="genotype-pills" id="pills_widget_{{ uid }}" data-hidden="pills_hidden_{{ uid }}" data-all="{{ all_ids|join(',') }}">
+  {% if not all_ids %}
+  <span class="pill-empty-hint">No genotypes configured yet — add one on the Genotypes step.</span>
+  {% endif %}
+  {% for gid in all_ids %}
+  <span class="pill {{ 'active' if (is_all or gid in selected_list) else 'inactive' }}" data-id="{{ gid }}" onclick="togglePill(this)">
+    {{ gid }}<button type="button" class="pill-x" title="Remove {{ gid }}" onclick="event.stopPropagation(); togglePill(this.parentElement)">&times;</button>
+  </span>
+  {% endfor %}
+  {% if all_ids %}
+  <button type="button" class="pill-reset" onclick="resetPills('pills_widget_{{ uid }}')">Reset</button>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{# Small "Download example file" link next to a file-path field, so a user
+   who isn't sure what format is expected can grab a tiny, correctly
+   formatted sample (derived from MaizeFETA's own data/ conventions) rather
+   than guess. `kind` matches one of builder.example_files.EXAMPLE_KINDS
+   and is served by the /wizard/example/<kind> route. #}
+{% macro example_file_link(kind, label="Download example file") %}
+<a class="example-file-link" href="{{ url_for('wizard_example_file', kind=kind) }}" download>&#8681; {{ label }}</a>
+{% endmacro %}
